@@ -100,6 +100,7 @@ html, body {
   font-feature-settings: "ss01", "cv11", "tnum";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: hidden;
 }
 
 .app-shell { min-height: 100svh; display: flex; flex-direction: column; }

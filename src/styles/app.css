@@ -64,7 +64,7 @@
 .masthead-with { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-decoration: none; flex-shrink: 0; }
 .masthead-with img { height: 26px; width: auto; display: block; }
 
-.subnav { background: var(--accent-deep); }
+.subnav { background: var(--accent-deep); overflow: hidden; }
 .subnav-inner { display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }
 .subnav-inner::-webkit-scrollbar { display: none; }
 .subnav a {

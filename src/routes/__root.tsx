@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../portal-entry.css?url";
+import portalConfig from "../../portal.config";
 import PortalProvider from "../components/PortalProvider";
 import { Footer, Masthead } from "../components/Chrome";
 import ScrollToTop from "../components/ScrollToTop";
@@ -82,11 +83,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Explore Quezon City budget projects and enacted appropriations using public BetterGov.ph data.",
       },
       { property: "og:type", content: "website" },
+      ...(portalConfig.siteUrl ? [{ property: "og:url", content: portalConfig.siteUrl }] : []),
       { name: "twitter:card", content: "summary" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      ...(portalConfig.siteUrl ? [{ rel: "canonical", href: portalConfig.siteUrl }] : []),
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "preconnect", href: "https://budget.bettergov.ph", crossOrigin: "anonymous" },

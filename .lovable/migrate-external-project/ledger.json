@@ -11,50 +11,50 @@
       "capability": "Application code and five public routes",
       "source": "src/App.tsx, src/pages, src/components, src/lib",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Recreate /, /districts redirect, /gaa, /about, and /projects/:dataset/:id on TanStack Router."
+      "status": "verified",
+      "next_action": "None. /, /districts redirect, /gaa, /about, and /projects/:dataset/:id were matched in tests and exercised in the preview."
     },
     {
       "capability": "BetterGov.ph public Budget API",
       "source": "src/api/client.ts and VITE_API_BASE",
       "outcome": "preserve",
-      "status": "in_progress",
-      "next_action": "Keep https://budget.bettergov.ph as the default API and verify live reads."
+      "status": "verified",
+      "next_action": "None. The live API returned 149 FY2027 projects and 1,964 enacted-budget programs; no credentials are required."
     },
     {
       "capability": "FY2027 scoped project lists, filters, sorting, pagination, CSV exports, office and district cards",
       "source": "src/pages/Home.tsx, src/components/OfficesSection.tsx, src/lib/scope.ts, src/lib/csv.ts",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Port behavior without changing scope or comparison rules."
+      "status": "verified",
+      "next_action": "None. Two offices, six districts, search, status filtering, reset, project links and an 88,942-byte CSV download were exercised."
     },
     {
       "capability": "FY2020–2026 enacted budget office histories, program searches, filters and CSV exports",
       "source": "src/pages/Enacted.tsx and src/lib/gaa.ts",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Port the department-by-department public API search and verify results."
+      "status": "verified",
+      "next_action": "None. All 38 departments are searched; two office histories, 1,964 result rows, search and reset were exercised."
     },
     {
       "capability": "Project detail, source-document page links, coordinates and reporting-disabled explanation",
       "source": "src/pages/Project.tsx and src/lib/report.ts",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Preserve project URLs, encoded IDs, API links and disabled reporting state."
+      "status": "verified",
+      "next_action": "None. A live encoded project URL, five amount rows, source links and dynamic title were verified."
     },
     {
       "capability": "Data provenance, API disclaimers, exclusions and source documents",
       "source": "src/pages/About.tsx",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Render API-provided wording verbatim and preserve audit links."
+      "status": "verified",
+      "next_action": "None. Both query-audit tables and 13 direct API links were present in the live preview."
     },
     {
       "capability": "Visual design, typography, metadata and brand asset",
       "source": "src/styles, index.html, public/brand, public/favicon.svg",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Port the BetterGov design tokens, responsive CSS, route metadata and brand image."
+      "status": "verified",
+      "next_action": "None. Desktop and 390px mobile screenshots were inspected; fonts, colors, layouts and scrollable mobile navigation rendered without console errors."
     },
     {
       "capability": "Database schema and application records",
@@ -75,7 +75,7 @@
       "source": "Archive inspection: no storage integration or uploaded records",
       "outcome": "not_applicable",
       "status": "verified",
-      "next_action": "Only the bundled BetterGov brand and favicon are migrated as site assets."
+      "next_action": "None. Only the bundled BetterGov brand and favicon were migrated as site assets."
     },
     {
       "capability": "Owned public endpoints, callbacks, webhooks and schedules",
@@ -96,14 +96,14 @@
       "source": "portal.config.ts intentionally has no siteUrl",
       "outcome": "migrate",
       "status": "pending",
-      "next_action": "Set the published canonical URL after the user publishes the app."
+      "next_action": "Publish the app, then set portalConfig.siteUrl to the published URL so canonical and og:url metadata can be emitted."
     },
     {
       "capability": "Migration verification",
       "source": "Required end-to-end checks",
       "outcome": "verify",
-      "status": "in_progress",
-      "next_action": "Run tests, inspect the live preview, exercise routes, filters and a project detail, and check exports."
+      "status": "verified",
+      "next_action": "None. Build is clean, all 15 tests pass, and browser checks reported no page errors, console errors, failed requests, or mobile page overflow."
     }
   ]
 }

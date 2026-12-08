@@ -4,8 +4,8 @@ import { DATASET_KEYS, type DatasetKey } from "../../../config";
 import { projectQueryOptions } from "../../../lib/queries";
 import Project from "../../../pages/Project";
 
-const title = "Project Details · Quezon City Budget";
-const description = "Check a Quezon City budget project’s NEP and House bill amounts, change, status, source-document pages and public API record.";
+const fallbackTitle = "Project Details · Quezon City Budget";
+const fallbackDescription = "Check a Quezon City budget project’s NEP and House bill amounts, change, status, source-document pages and public API record.";
 
 export const Route = createFileRoute("/projects/$dataset/$id")({
   loader: ({ context, params }) => {
@@ -14,7 +14,12 @@ export const Route = createFileRoute("/projects/$dataset/$id")({
       projectQueryOptions(params.dataset as DatasetKey, params.id),
     );
   },
-  head: () => ({
+  head: ({ loaderData }) => {
+    const title = loaderData ? `${loaderData.data.title} · Quezon City Budget` : fallbackTitle;
+    const description = loaderData
+      ? `${loaderData.data.title}: compare the NEP and House bill amounts, status, source pages and public API record.`
+      : fallbackDescription;
+    return ({
     meta: [
       { title },
       { name: "description", content: description },
@@ -23,6 +28,7 @@ export const Route = createFileRoute("/projects/$dataset/$id")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
-  }),
+    });
+  },
   component: Project,
 });
