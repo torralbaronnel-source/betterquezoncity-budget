@@ -69,14 +69,19 @@ export function departmentShort(description: string): string {
 
 const cache = new Map<string, Promise<GaaResult>>();
 
-/** Memoised per API host and places, so leaving and reopening the page does not search again. */
+/** Memoised per API host and places in the browser, so reopening the page does not search again. */
 export function loadGaa(client: Client, config: PortalConfig, onProgress?: (done: number, total: number) => void): Promise<GaaResult> {
   const key = JSON.stringify([client.base, config.scope.places ?? [], config.scope.exclude ?? []]);
-  let hit = cache.get(key);
+  // A module-level in-flight promise belongs to the server request that created
+  // it. Server renders must start their own work rather than await that promise.
+  const canCache = typeof window !== 'undefined';
+  let hit = canCache ? cache.get(key) : undefined;
   if (!hit) {
     hit = resolveGaa(client, config, onProgress);
-    hit.catch(() => cache.delete(key));
-    cache.set(key, hit);
+    if (canCache) {
+      hit.catch(() => cache.delete(key));
+      cache.set(key, hit);
+    }
   }
   return hit;
 }

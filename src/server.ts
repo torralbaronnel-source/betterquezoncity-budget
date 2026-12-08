@@ -7,15 +7,11 @@ type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
 };
 
-let serverEntryPromise: Promise<ServerEntry> | undefined;
-
 async function getServerEntry(): Promise<ServerEntry> {
-  if (!serverEntryPromise) {
-    serverEntryPromise = import("@tanstack/react-start/server-entry").then(
-      (m) => (m.default ?? m) as ServerEntry,
-    );
-  }
-  return serverEntryPromise;
+  // The runtime caches the imported module. Keep the import promise itself
+  // request-local: awaiting a promise created by an earlier request is illegal.
+  const module = await import("@tanstack/react-start/server-entry");
+  return (module.default ?? module) as ServerEntry;
 }
 
 // h3 swallows in-handler throws into a normal 500 Response with body

@@ -2,8 +2,9 @@
  * A small client for the BetterGov.ph Budget API. Works in the browser and in
  * Node 20+ (the scripts), since both have `fetch`.
  *
- * Every GET is memoised for the life of the page: the API is read-only and
- * edge-cached, and the portal asks for the same overview from several views.
+ * In the browser, every GET is memoised for the life of the page: the API is
+ * read-only and edge-cached, and the portal asks for the same overview from
+ * several views. Server renders never share promises between requests.
  */
 import type { DatasetKey } from '../config';
 import type {
@@ -66,7 +67,10 @@ export function createClient(base: string): Client {
 
   function json<T>(path: string, params: Params = {}): Promise<T> {
     const url = href(path, params);
-    let hit = cache.get(url) as Promise<T> | undefined;
+    // Server requests share this module, but their promises must remain local
+    // to the request that created them. Browser requests can reuse the cache.
+    const canCache = typeof window !== 'undefined';
+    let hit = canCache ? (cache.get(url) as Promise<T> | undefined) : undefined;
     if (!hit) {
       hit = (async () => {
         const res = await fetch(url, { headers: { accept: 'application/json' } });
@@ -82,9 +86,11 @@ export function createClient(base: string): Client {
         }
         return (await res.json()) as T;
       })();
-      // A failed request must not stick: drop it so a retry fetches again.
-      hit.catch(() => cache.delete(url));
-      cache.set(url, hit);
+      if (canCache) {
+        // A failed request must not stick: drop it so a retry fetches again.
+        hit.catch(() => cache.delete(url));
+        cache.set(url, hit);
+      }
     }
     return hit;
   }
