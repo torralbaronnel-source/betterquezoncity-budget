@@ -117,6 +117,10 @@ export function Footer() {
             </span>
           </li>
           <li>
+            <span className="label">Main portal</span>
+            <a href="https://better-quezon-city.lovable.app" target="_blank" rel="noopener">Better Quezon City ↗</a>
+          </li>
+          <li>
             <span className="label">Every project, nationwide</span>
             <a href={NATIONAL_URL} target="_blank" rel="noopener">budget.bettergov.ph ↗</a>
           </li>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">BetterQuezonCity logo</title>
+  <desc id="desc">A civic progress logo featuring the Quezon City skyline, a stylized monument, people, sunrise, growth arrow and trees.</desc>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12347E"/><stop offset="1" stop-color="#0879D8"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD12E"/><stop offset="1" stop-color="#F59A00"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#FF343B"/><stop offset="1" stop-color="#D90F26"/></linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="#fff"/>
+  <!-- rising progress arrow -->
+  <path d="M95 540 C260 480 405 395 555 270 L505 260 L665 205 L625 365 L592 322 C438 455 278 525 95 540Z" fill="#12347E"/>
+  <!-- sunrise -->
+  <path d="M610 310 A520 390 0 0 1 1215 430" fill="none" stroke="url(#gold)" stroke-width="22" stroke-linecap="round"/>
+  <g fill="#FFBE16">
+    <path d="M1000 178 L982 88 L1030 166Z"/><path d="M1060 160 L1080 70 L1094 174Z"/><path d="M1125 188 L1180 112 L1150 215Z"/><path d="M1190 245 L1270 195 L1210 280Z"/>
+  </g>
+  <!-- city skyline -->
+  <g fill="url(#blue)">
+    <path d="M345 520V435L390 416V520Z"/><path d="M400 520V390L455 365V520Z"/>
+    <path d="M470 520V335L540 305V520Z"/><path d="M555 520V365L610 340V520Z"/>
+    <path d="M920 520V330L1000 300V520Z"/><path d="M1010 520V365L1065 340V520Z"/>
+    <path d="M1080 520V400L1135 378V520Z"/><path d="M1150 520V430L1200 410V520Z"/>
+    <path d="M1220 520V390L1285 365V520Z"/><path d="M1300 520V445L1345 425V520Z"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="7" opacity=".95">
+    <path d="M490 365v125m22-135v135m22-145v145M575 390v110m25-120v120M945 355h48m-48 28h48m-48 28h48m-48 28h48M1240 415h30m-30 22h30m-30 22h30"/>
+  </g>
+  <!-- central QC-inspired monument silhouette -->
+  <g fill="#123F9A">
+    <path d="M760 430V205Q760 184 780 184H820Q840 184 840 205V430H817V222H783V430Z"/>
+    <path d="M735 438Q800 400 865 438L885 468H715Z"/>
+    <path d="M748 470H852L875 520H725Z"/>
+    <circle cx="800" cy="147" r="17"/><path d="M788 164H812L820 192H780Z"/>
+  </g>
+  <!-- community figures -->
+  <g>
+    <circle cx="665" cy="485" r="25" fill="#FFB900"/><path d="M650 514Q665 500 680 514L704 565H626Z" fill="#FFB900"/><path d="M647 523L610 485M683 523L714 485" stroke="#FFB900" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="800" cy="485" r="27" fill="#0879D8"/><path d="M778 516Q800 500 822 516L845 580H755Z" fill="#0879D8"/><path d="M779 526L742 488M821 526L858 488" stroke="#0879D8" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="935" cy="485" r="25" fill="#F22B35"/><path d="M920 514Q935 500 950 514L974 565H896Z" fill="#F22B35"/><path d="M917 523L880 485M953 523L990 485" stroke="#F22B35" stroke-width="15" stroke-linecap="round"/>
+  </g>
+  <!-- green urban canopy -->
+  <g fill="#087B4B"><circle cx="1070" cy="520" r="48"/><circle cx="1120" cy="500" r="58"/><circle cx="1170" cy="522" r="48"/><circle cx="1230" cy="500" r="58"/><circle cx="1280" cy="522" r="43"/></g>
+  <path d="M1040 555H1320" stroke="#075E3B" stroke-width="10" stroke-linecap="round"/>
+  <!-- wordmark -->
+  <text x="800" y="735" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="126" font-weight="800" font-style="italic" letter-spacing="-7">
+    <tspan fill="#12347E">Better</tspan><tspan fill="#0879D8">Quezon</tspan><tspan fill="#E91E2B">City</tspan>
+  </text>
+  <!-- dynamic underline -->
+  <path d="M100 785Q390 745 705 775H1325" fill="none" stroke="#12347E" stroke-width="12" stroke-linecap="round"/>
+  <path d="M720 785H1325" fill="none" stroke="url(#red)" stroke-width="12" stroke-linecap="round"/>
+  <text x="800" y="870" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700" letter-spacing="8" fill="#12347E">BAGONG QC. MAS MAGANDANG BUKAS.</text>
+  <path d="M95 850H185M1415 850H1505" stroke="#12347E" stroke-width="8"/>
+</svg>

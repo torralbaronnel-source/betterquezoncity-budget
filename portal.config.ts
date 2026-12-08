@@ -15,6 +15,7 @@ export default defineConfig({
   kind: 'city',
   name: 'Quezon City',
   operator: { name: 'torralbaronnel-source', url: 'https://github.com/torralbaronnel-source' },
+  logo: '/qc-media/site/betterquezoncity-logo.svg',
   siteUrl: 'https://quezon-city-budget.lovable.app',
   scope: {
     offices: [
