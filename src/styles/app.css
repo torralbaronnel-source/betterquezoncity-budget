@@ -42,7 +42,7 @@
 .masthead-main { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 22px; padding-bottom: 20px; }
 .masthead-title { display: flex; align-items: center; gap: 14px; color: var(--ink); text-decoration: none; min-width: 0; }
 .masthead-title:hover { color: var(--ink); }
-.masthead-logo { height: 52px; width: auto; }
+.masthead-logo { height: 64px; width: auto; }
 .masthead-kicker {
   display: block;
   font-family: var(--font-mono);
