@@ -10,33 +10,79 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as DistrictsRouteImport } from './routes/districts'
+import { Route as GaaRouteImport } from './routes/gaa'
+import { Route as ProjectsDatasetIdRouteImport } from './routes/projects/$dataset/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DistrictsRoute = DistrictsRouteImport.update({
+  id: '/districts',
+  path: '/districts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GaaRoute = GaaRouteImport.update({
+  id: '/gaa',
+  path: '/gaa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsDatasetIdRoute = ProjectsDatasetIdRouteImport.update({
+  id: '/projects/$dataset/$id',
+  path: '/projects/$dataset/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/districts': typeof DistrictsRoute
+  '/gaa': typeof GaaRoute
+  '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/districts': typeof DistrictsRoute
+  '/gaa': typeof GaaRoute
+  '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/districts': typeof DistrictsRoute
+  '/gaa': typeof GaaRoute
+  '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/about' | '/districts' | '/gaa' | '/projects/$dataset/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/about' | '/districts' | '/gaa' | '/projects/$dataset/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/districts'
+    | '/gaa'
+    | '/projects/$dataset/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  DistrictsRoute: typeof DistrictsRoute
+  GaaRoute: typeof GaaRoute
+  ProjectsDatasetIdRoute: typeof ProjectsDatasetIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +94,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/districts': {
+      id: '/districts'
+      path: '/districts'
+      fullPath: '/districts'
+      preLoaderRoute: typeof DistrictsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gaa': {
+      id: '/gaa'
+      path: '/gaa'
+      fullPath: '/gaa'
+      preLoaderRoute: typeof GaaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$dataset/$id': {
+      id: '/projects/$dataset/$id'
+      path: '/projects/$dataset/$id'
+      fullPath: '/projects/$dataset/$id'
+      preLoaderRoute: typeof ProjectsDatasetIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  DistrictsRoute: DistrictsRoute,
+  GaaRoute: GaaRoute,
+  ProjectsDatasetIdRoute: ProjectsDatasetIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

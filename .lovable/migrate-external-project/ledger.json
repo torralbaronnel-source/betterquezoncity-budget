@@ -1,0 +1,109 @@
+{
+  "source": {
+    "kind": "code-archive",
+    "name": "betterquezoncity-budget.zip",
+    "root": "betterquezoncity-budget",
+    "framework": "React 19 + Vite + React Router",
+    "target_framework": "TanStack Start + TanStack Router + TanStack Query"
+  },
+  "capabilities": [
+    {
+      "capability": "Application code and five public routes",
+      "source": "src/App.tsx, src/pages, src/components, src/lib",
+      "outcome": "migrate",
+      "status": "in_progress",
+      "next_action": "Recreate /, /districts redirect, /gaa, /about, and /projects/:dataset/:id on TanStack Router."
+    },
+    {
+      "capability": "BetterGov.ph public Budget API",
+      "source": "src/api/client.ts and VITE_API_BASE",
+      "outcome": "preserve",
+      "status": "in_progress",
+      "next_action": "Keep https://budget.bettergov.ph as the default API and verify live reads."
+    },
+    {
+      "capability": "FY2027 scoped project lists, filters, sorting, pagination, CSV exports, office and district cards",
+      "source": "src/pages/Home.tsx, src/components/OfficesSection.tsx, src/lib/scope.ts, src/lib/csv.ts",
+      "outcome": "migrate",
+      "status": "in_progress",
+      "next_action": "Port behavior without changing scope or comparison rules."
+    },
+    {
+      "capability": "FY2020–2026 enacted budget office histories, program searches, filters and CSV exports",
+      "source": "src/pages/Enacted.tsx and src/lib/gaa.ts",
+      "outcome": "migrate",
+      "status": "in_progress",
+      "next_action": "Port the department-by-department public API search and verify results."
+    },
+    {
+      "capability": "Project detail, source-document page links, coordinates and reporting-disabled explanation",
+      "source": "src/pages/Project.tsx and src/lib/report.ts",
+      "outcome": "migrate",
+      "status": "in_progress",
+      "next_action": "Preserve project URLs, encoded IDs, API links and disabled reporting state."
+    },
+    {
+      "capability": "Data provenance, API disclaimers, exclusions and source documents",
+      "source": "src/pages/About.tsx",
+      "outcome": "migrate",
+      "status": "in_progress",
+      "next_action": "Render API-provided wording verbatim and preserve audit links."
+    },
+    {
+      "capability": "Visual design, typography, metadata and brand asset",
+      "source": "src/styles, index.html, public/brand, public/favicon.svg",
+      "outcome": "migrate",
+      "status": "in_progress",
+      "next_action": "Port the BetterGov design tokens, responsive CSS, route metadata and brand image."
+    },
+    {
+      "capability": "Database schema and application records",
+      "source": "Archive inspection and README: no backend or database",
+      "outcome": "not_applicable",
+      "status": "verified",
+      "next_action": "None. No record export exists or is required."
+    },
+    {
+      "capability": "Authentication identities, authorization and user records",
+      "source": "Archive inspection: no accounts or private records",
+      "outcome": "not_applicable",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "Uploaded file bytes and storage objects",
+      "source": "Archive inspection: no storage integration or uploaded records",
+      "outcome": "not_applicable",
+      "status": "verified",
+      "next_action": "Only the bundled BetterGov brand and favicon are migrated as site assets."
+    },
+    {
+      "capability": "Owned public endpoints, callbacks, webhooks and schedules",
+      "source": "Archive inspection: static frontend only",
+      "outcome": "not_applicable",
+      "status": "verified",
+      "next_action": "None. External BetterGov API URLs remain unchanged."
+    },
+    {
+      "capability": "Secrets and private provider credentials",
+      "source": "Only VITE_API_BASE and DEV were detected; no secret values are needed",
+      "outcome": "not_applicable",
+      "status": "verified",
+      "next_action": "None. VITE_API_BASE remains an optional public API-host override."
+    },
+    {
+      "capability": "Cutover and canonical site URL",
+      "source": "portal.config.ts intentionally has no siteUrl",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Set the published canonical URL after the user publishes the app."
+    },
+    {
+      "capability": "Migration verification",
+      "source": "Required end-to-end checks",
+      "outcome": "verify",
+      "status": "in_progress",
+      "next_action": "Run tests, inspect the live preview, exercise routes, filters and a project detail, and check exports."
+    }
+  ]
+}
