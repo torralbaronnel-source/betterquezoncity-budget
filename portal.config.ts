@@ -15,7 +15,7 @@ export default defineConfig({
   kind: 'city',
   name: 'Quezon City',
   operator: { name: 'torralbaronnel-source', url: 'https://github.com/torralbaronnel-source' },
-  // No siteUrl yet: set it to the live URL (Lovable publish) for link previews.
+  siteUrl: 'https://quezon-city-budget.lovable.app',
   scope: {
     offices: [
       'Quezon City 1st District Engineering Office',
