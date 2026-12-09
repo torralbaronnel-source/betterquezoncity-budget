@@ -115,9 +115,13 @@ export async function getHearingTopic(
   videoId: string,
   topicIndex: number,
 ): Promise<HearingTopicDetail & { hearingTitle: string; agency: string; date: string | null }> {
-  const env = await budgetClient.json<RawTopicDetail>(
-    `/api/v1/hearings/${encodeURIComponent(videoId)}/topics/${topicIndex}`,
-  );
+  const [env, video] = await Promise.all([
+    budgetClient.json<RawTopicDetail>(
+      `/api/v1/hearings/${encodeURIComponent(videoId)}/topics/${topicIndex}`,
+    ),
+    // The topic response carries no title/agency/date in meta; the video record does.
+    getHearingVideo(videoId).catch(() => null),
+  ]);
   const d = env.data;
   return {
     videoId: d.video_id,
@@ -135,9 +139,9 @@ export async function getHearingTopic(
     actions: d.actions ?? [],
     momentCount: d.moment_count ?? d.thread?.length ?? 0,
     thread: d.thread ?? [],
-    hearingTitle: env.meta?.title ?? '',
-    agency: env.meta?.agency ?? '',
-    date: env.meta?.hearing_date ?? null,
+    hearingTitle: video?.title ?? env.meta?.title ?? '',
+    agency: video?.agency ?? env.meta?.agency ?? '',
+    date: video?.date ?? env.meta?.hearing_date ?? null,
   };
 }
 
@@ -235,31 +239,42 @@ export async function searchHearings(
   q: string,
   opts: { status?: string; offset?: number; limit?: number; fiscalYear?: number } = {},
 ): Promise<{ items: HearingMatch[]; returned: number }> {
+  // The search endpoint has no offset parameter (checked against the live
+  // OpenAPI spec: q, fiscal_year, agency, status, limit only), so it is
+  // paginated here: fetch the maximum page once, slice client-side.
+  const limit = opts.limit ?? 10;
+  const offset = opts.offset ?? 0;
   const env = await budgetClient.json<RawHearingSearch>('/api/v1/hearings/search', {
     q,
     fiscal_year: opts.fiscalYear ?? 2027,
     ...(opts.status ? { status: opts.status } : {}),
-    limit: opts.limit ?? 10,
-    offset: opts.offset ?? 0,
+    limit: 100,
   });
-  return {
-    returned: env.data.length,
-    items: env.data.map((d) => ({
-      videoId: d.hearing.video_id,
-      title: d.hearing.title,
-      agency: d.hearing.agency,
-      date: d.hearing.hearing_date,
-      pageUrl: d.hearing.page_url,
-      topicIndex: d.topic.index,
-      topicTitle: d.topic.topic,
-      status: d.topic.status,
-      summary: d.topic.summary ?? '',
-      moments: (d.matching_moments ?? []).map((m) => ({
-        timestamp: m.timestamp,
-        speaker: m.speaker,
-        said: m.said,
-        url: m.url,
-      })),
-    })),
-  };
+  const seen = new Set<string>();
+  const all = env.data.flatMap((d) => {
+    const key = `${d.hearing.video_id}:${d.topic.index}`;
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [
+      {
+        videoId: d.hearing.video_id,
+        title: d.hearing.title,
+        agency: d.hearing.agency,
+        date: d.hearing.hearing_date,
+        pageUrl: d.hearing.page_url,
+        topicIndex: d.topic.index,
+        topicTitle: d.topic.topic,
+        status: d.topic.status,
+        summary: d.topic.summary ?? '',
+        moments: (d.matching_moments ?? []).map((m) => ({
+          timestamp: m.timestamp,
+          speaker: m.speaker,
+          said: m.said,
+          url: m.url,
+        })),
+      },
+    ];
+  });
+  const items = all.slice(offset, offset + limit);
+  return { items, returned: items.length };
 }

@@ -34,7 +34,7 @@ export default function ContractorsPage() {
           </li>
           <li>
             DPWH’s own open data and the PhilGEPS portal publish the underlying notices and awards; the documents behind
-            each amount on this site link from the <Link to="/methodology#documents">methodology page</Link>.
+            each amount on this site link from the <Link to="/methodology" hash="documents">methodology page</Link>.
           </li>
         </ul>
       </section>

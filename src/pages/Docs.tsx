@@ -91,7 +91,7 @@ export default function DocsPage() {
               </table>
               <p className="fine">
                 National totals are the API’s; Quezon City lines are this portal’s scope (two DPWH offices plus titles
-                naming Quezon City in NCR). The source <Link to="/methodology#documents">documents</Link> are catalogued
+                naming Quezon City in NCR). The source <Link to="/methodology" hash="documents">documents</Link> are catalogued
                 on the methodology page.
               </p>
             </section>

@@ -90,6 +90,8 @@ export interface LetterInput {
   adjusted: LetterRowIn[];
   dropped: LetterRowIn[];
   portalUrl: string;
+  /** Base for annex project links (this deployment's origin); defaults to portalUrl. */
+  projectBaseUrl?: string;
   slug: string;
 }
 
@@ -132,7 +134,7 @@ const Count = (n: number, one: string, many = `${one}s`) => (n === 1 ? `One ${on
 
 export interface LetterPart {
   text: string;
-  href?: string;
+  href?: string | undefined;
   flag?: boolean;
 }
 
@@ -306,7 +308,7 @@ export function composeLetter(input: LetterInput): LetterDoc {
   if (ins) {
     requests.push({ text: 'For each project in Annex A, tell us who proposed adding it to the House bill, when, and why. Please give us:', sub: documentsAsked });
   } else if (!f) {
-    requests.push({ text: 'List the 2027 projects for our district, with their amounts, and give us for each one:', sub: documentAsksHelper(documentsAsked) });
+    requests.push({ text: 'List the 2027 projects for our district, with their amounts, and give us for each one:', sub: documentsAsked });
   }
   if (adj) requests.push({ text: 'For each project in Annex B, explain why its amount was changed.' });
   if (drop) {
@@ -372,7 +374,7 @@ export function composeLetter(input: LetterInput): LetterDoc {
       title: 'Annex A. Projects in the House bill with no match in the NEP',
       intro: `${where} House bill amount, largest first.${f?.unconfirmedRows ? ' “Match unconfirmed”: a possible match in the NEP could not be confirmed.' : ''}`,
       columns: [{ label: 'No.' }, { label: 'Project, as published' }, { label: 'House bill', num: true }, { label: 'Pages', pages: true }],
-      rows: input.inserted.map((r, k) => [[{ text: `${k + 1}` }], titleCell(r, input.portalUrl), [{ text: peso(r.housePhp) }], pagesCell(r)]),
+      rows: input.inserted.map((r, k) => [[{ text: `${k + 1}` }], titleCell(r, input.projectBaseUrl ?? input.portalUrl), [{ text: peso(r.housePhp) }], pagesCell(r)]),
       total: `${count(ins, 'project')}, ${peso(f?.insertedPhp ?? 0)} in the House bill.`,
     });
   }
@@ -382,7 +384,7 @@ export function composeLetter(input: LetterInput): LetterDoc {
       title: 'Annex B. Projects whose amount changed',
       intro: `${where} Largest change first.`,
       columns: [{ label: 'No.' }, { label: 'Project, as published' }, { label: 'NEP', num: true }, { label: 'House bill', num: true }, { label: 'Change', num: true }, { label: 'Pages', pages: true }],
-      rows: input.adjusted.map((r, k) => [[{ text: `${k + 1}` }], titleCell(r, input.portalUrl), [{ text: peso(r.nepPhp) }], [{ text: peso(r.housePhp) }], [{ text: r.deltaPhp == null ? '—' : signedPeso(r.deltaPhp) }], pagesCell(r)]),
+      rows: input.adjusted.map((r, k) => [[{ text: `${k + 1}` }], titleCell(r, input.projectBaseUrl ?? input.portalUrl), [{ text: peso(r.nepPhp) }], [{ text: peso(r.housePhp) }], [{ text: r.deltaPhp == null ? '—' : signedPeso(r.deltaPhp) }], pagesCell(r)]),
       total: [
         f?.increasedRows ? `${count(f.increasedRows, 'increase')}, ${signedPeso(f.increasedPhp)}` : '',
         f?.decreasedRows ? `${count(f.decreasedRows, 'decrease')}, ${signedPeso(-f.decreasedPhp)}` : '',
@@ -395,7 +397,7 @@ export function composeLetter(input: LetterInput): LetterDoc {
       title: 'Annex C. Projects in the NEP that the House bill does not list',
       intro: `${where} NEP amount, largest first.`,
       columns: [{ label: 'No.' }, { label: 'Project, as published' }, { label: 'NEP', num: true }, { label: 'Pages', pages: true }],
-      rows: input.dropped.map((r, k) => [[{ text: `${k + 1}` }], titleCell(r, input.portalUrl), [{ text: peso(r.nepPhp) }], pagesCell(r)]),
+      rows: input.dropped.map((r, k) => [[{ text: `${k + 1}` }], titleCell(r, input.projectBaseUrl ?? input.portalUrl), [{ text: peso(r.nepPhp) }], pagesCell(r)]),
       total: `${count(drop, 'project')}, ${peso(f?.droppedPhp ?? 0)} in the NEP.`,
     });
   }
@@ -530,7 +532,10 @@ function cellHtml(parts: readonly LetterPart[], pages: boolean): string {
     .map((p) => {
       if (p.flag) return ` <span class="lt-flag">${esc(p.text)}</span>`;
       const t = esc(p.text);
-      return p.href ? `<a href="${esc(p.href)}">${t}</a>` : t;
+      // Only web-safe schemes become links; anything else (e.g. a poisoned
+      // javascript: URL from upstream data) renders as plain text.
+      const safe = p.href != null && (/^(https?:)?\/\//i.test(p.href) || p.href.startsWith('/') || p.href.startsWith('#'));
+      return safe ? `<a href="${esc(p.href!)}">${t}</a>` : t;
     })
     .join(pages ? '<br>' : '');
 }

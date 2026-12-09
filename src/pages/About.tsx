@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import type { Disclaimer, Overview } from '../api/types';
 import { shortNameOf } from '../config';
 import { Await, Disclaimers, External } from '../components/Bits';
@@ -74,7 +74,7 @@ function AboutView({ scope, overview }: { scope: ScopeResult; overview: Overview
                 {q.partial.length > 0 && <span className="muted small"> · {count(q.partial.length)} left out, where the name is only part of a longer word</span>}
               </span>
               <span role="cell">{label(q.dataset)}</span>
-              <span role="cell" className="r num">{count(q.total)}</span>
+              <span role="cell" className="r num">{q.failed ? <span className="tag tag-warn">failed to load</span> : count(q.total)}</span>
               <span role="cell" className="r num">{count(q.kept)}</span>
               <span role="cell" className="r"><External href={q.api}>API</External></span>
             </div>
@@ -166,7 +166,41 @@ function AboutView({ scope, overview }: { scope: ScopeResult; overview: Overview
 function GaaQuestions() {
   const { config } = usePortal();
   const places = config.scope.places ?? [];
-  const result = useSuspenseQuery(gaaQueryOptions()).data;
+  // Local query: a GAA failure degrades this section only, never the page.
+  const query = useQuery(gaaQueryOptions());
+  const result = query.data;
+
+  if (!places.length) {
+    return (
+      <section className="section" aria-labelledby="g-h">
+        <h2 id="g-h" className="section-h">The questions for the 2020–2026 budgets</h2>
+        <p>None: this portal names no place, and the enacted budgets list projects by name, not by office.</p>
+      </section>
+    );
+  }
+  if (query.isPending || !result) {
+    return (
+      <section className="section" aria-labelledby="g-h">
+        <h2 id="g-h" className="section-h">The questions for the 2020–2026 budgets</h2>
+        <p className="state" role="status">
+          <span className="spinner" aria-hidden="true" /> Loading the enacted-budget searches…
+        </p>
+      </section>
+    );
+  }
+  if (query.isError) {
+    return (
+      <section className="section" aria-labelledby="g-h">
+        <h2 id="g-h" className="section-h">The questions for the 2020–2026 budgets</h2>
+        <p className="state state-error" role="alert">
+          Could not load the enacted-budget searches.{' '}
+          <button type="button" className="button" onClick={() => void query.refetch()}>
+            Try again
+          </button>
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section className="section" aria-labelledby="g-h">

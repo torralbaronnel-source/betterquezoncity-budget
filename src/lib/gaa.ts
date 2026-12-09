@@ -58,6 +58,8 @@ export interface GaaResult {
   searched: number;
   departments: GaaDepartment[];
   excluded: { exclusion: Exclusion; row: GaaRow | null }[];
+  /** Department searches that failed; the rest of the result still shows. */
+  failed: number;
 }
 
 export const gaaKey = (famKey: string) => `gaa:${famKey}`;
@@ -89,21 +91,30 @@ export function loadGaa(client: Client, config: PortalConfig, onProgress?: (done
 export async function resolveGaa(client: Client, config: PortalConfig, onProgress?: (done: number, total: number) => void): Promise<GaaResult> {
   const places = config.scope.places ?? [];
   const departments = (await client.gaaDepartments()).data;
-  const jobs = places.flatMap((p) => departments.map((d) => ({ place: p.label, q: p.q ?? p.label, department: d })));
+  const jobs = places.flatMap((p) => departments.map((d) => ({ place: p.label, q: p.q && p.q.trim() ? p.q : p.label, department: d })));
 
   let done = 0;
   onProgress?.(0, jobs.length);
-  const results: Awaited<ReturnType<Client['gaaPrograms']>>[] = [];
+  const results: (Awaited<ReturnType<Client['gaaPrograms']>> | null)[] = [];
+  let failed = 0;
   // A few departments at a time; each department's pages come one after another.
+  // One failed department search must not lose the other 37: settle each batch.
   for (let i = 0; i < jobs.length; i += 8) {
-    const batch = await Promise.all(
+    const batch = await Promise.allSettled(
       jobs.slice(i, i + 8).map(async (j) => {
         const r = await client.gaaPrograms(j.department.id, j.q);
         onProgress?.(++done, jobs.length);
         return r;
       }),
     );
-    results.push(...batch);
+    for (const outcome of batch) {
+      if (outcome.status === 'fulfilled') results.push(outcome.value);
+      else {
+        failed += 1;
+        results.push(null);
+        onProgress?.(++done, jobs.length);
+      }
+    }
   }
 
   const byKey = new Map<string, GaaRow>();
@@ -147,6 +158,7 @@ export async function resolveGaa(client: Client, config: PortalConfig, onProgres
     searched: departments.length,
     departments,
     excluded: exclusions.map((exclusion) => ({ exclusion, row: byKey.get(exclusion.key) ?? null })),
+    failed,
   };
 }
 
@@ -181,7 +193,8 @@ export function gaaYearTotals(rows: readonly GaaProgram[]): GaaYearTotal[] {
 /** Every GAA row as one CSV: a column per year, exact pesos. */
 export function gaaCsv(rows: readonly GaaRow[]): string {
   const cell = (v: string | number) => {
-    const s = String(v);
+    let s = String(v);
+    if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const head = ['department', 'agency_id', 'name', ...GAA_YEARS.map((y) => `gaa_${y}_php`), 'names', 'family_key'];

@@ -37,6 +37,8 @@ export interface SenateRow {
   house_page: number | null;
   senate_page: number | null;
   matched_by: string | null;
+  /** R2: whether the line is printed in the Senate annex (false = carried at House amount, undocumented). */
+  listed?: boolean | null;
 }
 
 export interface SenateSnapshot {
@@ -56,8 +58,20 @@ for (const row of SENATE.rows) {
   BY_KEY.set(`${v}:${row.dataset}:${row.id}`, row);
 }
 
-export function senateForProject(dataset: string, id: string, version: SenateVersion = 'cr'): SenateRow | null {
+export function senateForProject(dataset: string, id: string, version: SenateVersion = 'r2'): SenateRow | null {
   return BY_KEY.get(`${version}:${dataset}:${id}`) ?? null;
+}
+
+/**
+ * The portal project a Senate row links to, or null when the row has no
+ * Budget API project (R2 “added” lines carry synthetic ids like
+ * `senate-r2-dpwh-17054`, which 404 on the project endpoint). House-reading
+ * and stage ids are real API project ids.
+ */
+export function senateProjectTarget(row: SenateRow): { dataset: string; id: string } | null {
+  if (row.house_id) return { dataset: row.dataset, id: row.house_id };
+  if (/^(house-reading|stage):/.test(row.id)) return { dataset: row.dataset, id: row.id };
+  return null;
 }
 
 /** Rows of one Senate version (older snapshots without `version` are `cr`). */
@@ -99,15 +113,16 @@ export function senatePdfUrl(dataset: string, page: number | null, version: Sena
 
 /** Senate rows as CSV, exact pesos, for researchers. */
 export function senateCsv(rows: readonly SenateRow[]): string {
-  const cell = (v: string | number | null) => {
-    const s = String(v ?? '');
+  const cell = (v: string | number | boolean | null) => {
+    let s = String(v ?? '');
+    if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const head = ['version', 'program', 'id', 'house_id', 'title', 'office', 'status', 'nep_php', 'house_php', 'senate_php', 'change_php', 'senate_page', 'house_page'];
+  const head = ['version', 'dataset', 'id', 'house_id', 'title', 'office', 'program', 'pap', 'status', 'listed', 'nep_php', 'house_php', 'senate_php', 'change_php', 'senate_page', 'house_page'];
   const lines = [head.join(',')];
   for (const r of rows) {
     lines.push(
-      [r.version ?? 'cr', r.dataset, r.id, r.house_id, r.title || r.hb_title, r.office, r.status, r.nep_php, r.house_php, r.senate_php, r.change_php, r.senate_page, r.house_page].map(cell).join(','),
+      [r.version ?? 'cr', r.dataset, r.id, r.house_id, r.title || r.hb_title, r.office, r.program, r.pap, r.status, r.listed ?? '', r.nep_php, r.house_php, r.senate_php, r.change_php, r.senate_page, r.house_page].map(cell).join(','),
     );
   }
   return lines.join('\r\n') + '\r\n';

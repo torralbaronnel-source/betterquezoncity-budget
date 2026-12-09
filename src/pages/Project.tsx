@@ -111,18 +111,18 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
                 if (!senate) {
                   return SENATE.rows.some((r) => r.dataset === p.dataset) ? (
                     <tr>
-                      <th scope="row">Senate Committee Report (Nov 2026)</th>
+                      <th scope="row">Senate second reading (Dec 2026)</th>
                       <td className="muted" colSpan={2}>
                         No matching QC line in the Senate snapshot checked {senateSnapshotDate()}
                       </td>
                     </tr>
                   ) : null;
                 }
-                const pdf = senatePdfUrl(p.dataset, senate.senate_page);
+                const pdf = senatePdfUrl(p.dataset, senate.senate_page, senate.version ?? 'r2');
                 return (
                   <tr>
                     <th scope="row">
-                      Senate Committee Report (Nov 2026)
+                      Senate second reading (Dec 2026)
                       <span className="muted"> — {SENATE_STATUS_LABELS[senate.status] ?? senate.status}</span>
                     </th>
                     <td className="num r" title={phpFull(senate.senate_php)}>

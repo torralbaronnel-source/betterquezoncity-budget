@@ -1,13 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import About from "../pages/About";
-import { gaaQueryOptions } from "../lib/queries";
 
 const title = "About the Quezon City Budget Data";
 const description = "See the exact API queries, source documents, budget definitions, exclusions and public notices behind the Quezon City Budget Transparency Portal.";
 
 export const Route = createFileRoute("/about")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(gaaQueryOptions()),
   head: () => ({
     meta: [
       { title },

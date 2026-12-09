@@ -127,6 +127,7 @@
   white-space: nowrap;
 }
 .nav-menu a:hover { background: var(--paper-2); color: var(--accent-deep); }
+.nav-menu a.active { color: var(--accent-deep); background: var(--accent-soft); }
 
 /* Numbered reading steps (markers explicit so resets cannot hide them). */
 .numbered-list { list-style-type: decimal; }
@@ -444,7 +445,7 @@
 .lt-notes ul { margin: 0; padding-left: 18px; font-size: 13px; }
 .lt-notes li { margin-bottom: 6px; }
 @media print {
-  .masthead, .footer, .lt-side, .lt-actions, .build-strip { display: none !important; }
+  .masthead, .footer, .lt-side, .lt-actions, .build-strip, .crumbs, .page-head, .lt-source-note { display: none !important; }
   .lt-layout { display: block; margin: 0; }
   .lt-paper { border: 0; box-shadow: none; max-width: none; padding: 0; }
   .lt-page { border-top: 0; margin-top: 24px; padding-top: 0; page-break-before: always; }

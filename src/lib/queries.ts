@@ -44,7 +44,15 @@ export const districtsQueryOptions = (scope: ScopeResult) => {
   return queryOptions({
     ...queryDefaults,
     queryKey: [...rootKey(), "districts", ids],
-    queryFn: () => Promise.all(ids.map((id) => budgetClient.district(id))),
+    queryFn: async () => {
+      const settled = await Promise.allSettled(ids.map((id) => budgetClient.district(id)));
+      const fulfilled = settled.filter((s) => s.status === 'fulfilled').map((s) => s.value);
+      if (!fulfilled.length) {
+        const first = settled.find((s) => s.status === 'rejected');
+        throw first && first.status === 'rejected' ? first.reason : new Error('No district data could be loaded.');
+      }
+      return fulfilled;
+    },
   });
 };
 
@@ -88,4 +96,31 @@ export const openApiQueryOptions = () =>
     ...queryDefaults,
     queryKey: [...rootKey(), "openapi"],
     queryFn: () => budgetClient.json<import("../api/types").OpenApiSpec>("/api/v1/openapi.json"),
+  });
+
+export const nepOverviewQueryOptions = () =>
+  queryOptions({
+    ...queryDefaults,
+    queryKey: [...rootKey(), "nep-overview"],
+    queryFn: () => budgetClient.json<import("../api/types").NepEnvelope<import("../api/types").NepOverview>>("/api/v1/nep/2027"),
+  });
+
+/** NEP rollup rows for one department and dimension (operating_unit, region, …). */
+export const nepRollupQueryOptions = (departmentId: string, dimension: string) =>
+  queryOptions({
+    ...queryDefaults,
+    queryKey: [...rootKey(), "nep-rollup", departmentId, dimension],
+    queryFn: () =>
+      budgetClient.json<import("../api/types").NepEnvelope<import("../api/types").NepRollupRow[]>>(
+        `/api/v1/nep/2027/departments/${departmentId}/rollups/${dimension}`,
+        { limit: 200 },
+      ),
+  });
+
+export const datasetRegionsQueryOptions = (dataset: string) =>
+  queryOptions({
+    ...queryDefaults,
+    queryKey: [...rootKey(), "dataset-regions", dataset],
+    queryFn: () =>
+      budgetClient.json<import("../api/types").Envelope<import("../api/types").DatasetRegions>>(`/datasets/${dataset}/regions`),
   });

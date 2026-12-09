@@ -1,12 +1,13 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { KIND_LABELS, shortNameOf } from '../config';
 import { usePortal } from '../lib/portal-context';
 import { date } from '../lib/format';
 import { NATIONAL_URL, SOURCE_CODE_URL } from '../lib/links';
-import betterGovLogo from '../assets/bettergov-horizontal-primary.png.asset.json';
 
-const BETTERGOV_LOGO = betterGovLogo.url;
+// Local copy (public/qc-media/site/bettergov-logo.png): the Lovable asset
+// URL (/__l5e/...) 404s in dev and on non-Lovable hosts.
+const BETTERGOV_LOGO = '/qc-media/site/bettergov-logo.png';
 
 interface NavChild {
   to: string;
@@ -39,6 +40,7 @@ const NAV: NavItem[] = [
     children: [
       { to: '/leaderboard', label: 'Leaderboards' },
       { to: '/redflags', label: 'Red flags — check first' },
+      { to: '/bills', label: "QC representatives' bills (BatasWatch)" },
       { to: '/citizen-reports', label: 'Citizen reports' },
       { to: '/indicators', label: 'Indicators' },
       { to: '/contractors', label: 'Contractors' },
@@ -82,7 +84,7 @@ export function Masthead() {
     <header className="masthead">
       <div className="masthead-top">
         <div className="page masthead-top-inner">
-          <span className="muted">{today}</span>
+          <span className="muted" suppressHydrationWarning>{today}</span>
           <span className="masthead-links">
             <a href={NATIONAL_URL} target="_blank" rel="noopener">
               National picture <span aria-hidden="true">↗</span>
@@ -142,7 +144,7 @@ export function Masthead() {
   );
 }
 
-/** A top-nav dropdown: opens on hover/focus/click, closes on leave, Escape or blur-out. */
+/** A top-nav dropdown: hover or click opens it; Escape closes and refocuses the button. */
 function NavDropdown({
   label,
   childrenItems,
@@ -154,29 +156,46 @@ function NavDropdown({
   pathname: string;
   hash: string;
 }) {
-  const [open, setOpen] = useState(false);
-  const isActive = (c: NavChild) =>
-    pathname === c.to && (c.hash ? hash === c.hash : c.to !== '/' || hash !== '#offices');
+  const [hoverOpen, setHoverOpen] = useState(false);
+  const [clickOpen, setClickOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const open = hoverOpen || clickOpen;
+  const closeAll = () => {
+    setHoverOpen(false);
+    setClickOpen(false);
+  };
+  const bareHash = hash.replace(/^#/, '');
+  const isActive = (c: NavChild) => {
+    if (pathname !== c.to) return false;
+    const want = c.hash?.replace(/^#/, '');
+    return want ? bareHash === want : !(c.to === '/' && bareHash === 'offices');
+  };
   const anyActive = childrenItems.some(isActive);
   return (
     <div
       className="nav-drop"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseEnter={() => setHoverOpen(true)}
+      onMouseLeave={(e) => {
+        // Keep the menu while keyboard focus is inside it; blur-out closes it.
+        if (!e.currentTarget.contains(document.activeElement)) setHoverOpen(false);
+      }}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) closeAll();
       }}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') setOpen(false);
+        if (e.key === 'Escape') {
+          closeAll();
+          buttonRef.current?.focus();
+        }
       }}
     >
       <button
+        ref={buttonRef}
         type="button"
         className={`nav-drop-btn${anyActive ? ' active' : ''}`}
         aria-expanded={open}
         aria-haspopup="true"
-        onClick={() => setOpen((v) => !v)}
-        onFocus={() => setOpen(true)}
+        onClick={() => setClickOpen((v) => !v)}
       >
         {label} <span className="nav-caret" aria-hidden="true">▾</span>
       </button>
@@ -187,8 +206,9 @@ function NavDropdown({
               key={c.label}
               to={c.to}
               hash={(c.hash ?? '').replace(/^#/, '')}
+              activeOptions={{ exact: true, includeHash: true }}
               role="menuitem"
-              onClick={() => setOpen(false)}
+              onClick={closeAll}
             >
               {c.label}
             </Link>

@@ -344,3 +344,56 @@ export interface OpenApiSpec {
   info: { title?: string; version?: string; [key: string]: unknown };
   paths: Record<string, Record<string, { summary?: string; operationId?: string; tags?: string[] }>>;
 }
+
+// ---------------------------------------------------------------------------
+// NEP FY2027 (/api/v1/nep/2027): the submitted budget, rolled up
+// ---------------------------------------------------------------------------
+
+export interface NepRollupRow {
+  code: string;
+  description: string;
+  count: number;
+  amount: number;
+  base_amount: number;
+  delta: number;
+  pct: number;
+}
+
+export interface NepDepartmentRow {
+  id: string;
+  description: string;
+  line_items: number;
+  amount: number;
+  base_amount: number;
+  delta: number;
+  pct: number;
+}
+
+export interface NepOverview {
+  national: { line_items: number; amount: number; base_amount: number; delta: number; pct: number };
+  departments: NepDepartmentRow[];
+  regions?: NepRollupRow[];
+}
+
+export interface NepEnvelope<T> {
+  meta: { dataset: string; fiscal_year: number; [key: string]: unknown };
+  data: T;
+  next_cursor?: string | null;
+}
+
+/** One dataset's regional totals (/hgab/2027/datasets/{key}/regions). */
+export interface DatasetRegionRow {
+  key: string;
+  label: string;
+  name: string;
+  nep_php: number | null;
+  house_php: number | null;
+  delta_php: number | null;
+  nep_rows: number;
+  house_rows: number;
+}
+
+export interface DatasetRegions {
+  note?: string;
+  regions: DatasetRegionRow[];
+}

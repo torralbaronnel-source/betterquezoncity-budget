@@ -6,7 +6,7 @@
  * Senate parquet files and keeps only Quezon City rows. Neither version is
  * enacted; amounts are compared per version, never added across versions.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { PageHead } from '../components/Chrome';
 import { External } from '../components/Bits';
@@ -18,6 +18,7 @@ import {
   SENATE_VERSIONS,
   senateCsv,
   senatePdfUrl,
+  senateProjectTarget,
   senateRows,
   senateSnapshotDate,
   type SenateRow,
@@ -29,6 +30,11 @@ const PAGE = 100;
 function shortOffice(office: string): string {
   return office.replace(/ District Engineering Office$/, ' DEO');
 }
+
+/** Sentinel office-filter value for rows with no DEO (Central Office lines have offices; null-office rows may appear). */
+const NONE_OFFICE = '__none__';
+const officeLabel = (key: string) =>
+  key === NONE_OFFICE ? 'Not listed under a district engineering office' : key;
 
 export default function SenatePage() {
   const params = useSearch({ strict: false }) as Record<string, unknown>;
@@ -46,13 +52,57 @@ export default function SenatePage() {
     setShown(PAGE);
   };
 
+  // Draft search box: local typing state, URL commits after a pause.
+  const [draftQ, setDraftQ] = useState(q);
+  useEffect(() => {
+    if (draftQ !== q) setDraftQ(q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+  useEffect(() => {
+    if (draftQ === q) return;
+    const t = setTimeout(() => {
+      void navigate({ to: '.', search: { ...params, q: draftQ || undefined }, replace: true });
+    }, 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftQ]);
+
+  /** Switch version, dropping office/status filters that don't exist there. */
+  const switchVersion = (next: SenateVersion) => {
+    const other = senateRows(next);
+    const statusOk = !status || other.some((r) => r.status === status);
+    const officeOk =
+      !office ||
+      (office === NONE_OFFICE ? other.some((r) => r.office == null) : other.some((r) => r.office === office));
+    void navigate({
+      to: '.',
+      search: {
+        ...params,
+        v: next === 'r2' ? undefined : next,
+        status: statusOk ? status || undefined : undefined,
+        office: officeOk ? office || undefined : undefined,
+      },
+      replace: true,
+    });
+    setShown(PAGE);
+  };
+
+  const clearFilters = () => {
+    void navigate({
+      to: '.',
+      search: { v: version === 'r2' ? undefined : version },
+      replace: true,
+    });
+    setShown(PAGE);
+  };
+
   const rows = useMemo(() => senateRows(version), [version]);
   const ver = SENATE_VERSIONS.find((v) => v.key === version)!;
 
   const byOffice = useMemo(() => {
     const by = new Map<string, { n: number; changed: number; nep: number; house: number; senate: number }>();
     for (const r of rows) {
-      const officeName = r.office ?? 'Not listed under a district engineering office';
+      const officeName = r.office ?? NONE_OFFICE;
       const cur = by.get(officeName) ?? { n: 0, changed: 0, nep: 0, house: 0, senate: 0 };
       cur.n += 1;
       if (r.status !== 'unchanged' && r.status !== 'renamed') cur.changed += 1;
@@ -88,7 +138,7 @@ export default function SenatePage() {
   const filtered = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     return rows.filter((r) => {
-      if (office && (r.office ?? '') !== office) return false;
+      if (office === NONE_OFFICE ? r.office != null : office && r.office !== office) return false;
       if (status && r.status !== status) return false;
       if (words.length) {
         const hay = `${r.title} ${r.hb_title ?? ''} ${r.program ?? ''} ${r.pap ?? ''}`.toLowerCase();
@@ -129,7 +179,7 @@ export default function SenatePage() {
             type="button"
             className={`button${v.key === version ? ' button-primary' : ' button-quiet'}`}
             aria-pressed={v.key === version}
-            onClick={() => setParam('v', v.key === 'r2' ? '' : v.key)}
+            onClick={() => switchVersion(v.key)}
           >
             {v.label} · {v.date}
           </button>
@@ -163,7 +213,7 @@ export default function SenatePage() {
           <tbody>
             {offices.map(([officeName, v]) => (
               <tr key={officeName}>
-                <th scope="row">{officeName}</th>
+                <th scope="row">{officeLabel(officeName)}</th>
                 <td className="num">{count(v.n)}</td>
                 <td className="num">{count(v.changed)}</td>
                 <td className="num r" title={phpFull(v.nep)}>{php(v.nep)}</td>
@@ -218,14 +268,14 @@ export default function SenatePage() {
         <div className="toolbar">
           <label className="field field-grow">
             <span className="label">Search</span>
-            <input type="search" value={q} placeholder="Road, barangay, school…" onChange={(e) => setParam('q', e.target.value)} />
+            <input type="search" value={draftQ} placeholder="Road, barangay, school…" onChange={(e) => setDraftQ(e.target.value)} />
           </label>
           <label className="field">
             <span className="label">Office</span>
             <select value={office} onChange={(e) => setParam('office', e.target.value)}>
               <option value="">Any office</option>
               {offices.map(([o]) => (
-                <option key={o} value={o}>{shortOffice(o)}</option>
+                <option key={o} value={o}>{o === NONE_OFFICE ? officeLabel(o) : shortOffice(o)}</option>
               ))}
             </select>
           </label>
@@ -238,6 +288,11 @@ export default function SenatePage() {
               ))}
             </select>
           </label>
+          {(q || office || status) && (
+            <button type="button" className="button button-quiet" onClick={clearFilters}>
+              Clear filters
+            </button>
+          )}
         </div>
 
         {filtered.length > 0 ? (
@@ -263,6 +318,7 @@ export default function SenatePage() {
                       <span className="label">{r.dataset.toUpperCase()}</span>
                       {r.office && <span>{shortOffice(r.office)}</span>}
                       {r.renamed && <span>renamed</span>}
+                      {r.listed === false && <span>not printed in annex</span>}
                     </span>
                   </th>
                   <td>{SENATE_STATUS_LABELS[r.status] ?? r.status}</td>
@@ -326,10 +382,11 @@ export default function SenatePage() {
 }
 
 function ProjectLink({ row }: { row: SenateRow }) {
-  const targetId = row.house_id ?? row.id;
-  const title = row.title || row.hb_title || targetId;
+  const target = senateProjectTarget(row);
+  const title = row.title || row.hb_title || row.id;
+  if (!target) return <span className="project-title">{title}</span>;
   return (
-    <Link to={`/projects/${row.dataset}/${encodeURIComponent(targetId)}`} className="project-title">
+    <Link to={`/projects/${target.dataset}/${encodeURIComponent(target.id)}`} className="project-title">
       {title}
     </Link>
   );

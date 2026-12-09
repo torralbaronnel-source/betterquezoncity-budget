@@ -53,7 +53,13 @@ function Projects({ scope, datasets }: { scope: ScopeResult; datasets: DatasetIn
   // #offices and #projects links land on their section once it has rendered.
   useEffect(() => {
     if (!hash) return;
-    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' });
+    let id = hash.slice(1);
+    try {
+      id = decodeURIComponent(id);
+    } catch {
+      /* malformed percent-encoding: fall back to the raw fragment */
+    }
+    document.getElementById(id)?.scrollIntoView({ block: 'start' });
   }, [hash, districts.status]);
 
   // The disclaimers of every response on this page: the project lists' and the districts'.
@@ -79,6 +85,25 @@ function Projects({ scope, datasets }: { scope: ScopeResult; datasets: DatasetIn
   const sortParam = textParam('sort') as Sort;
   const sort = sortParam in SORTS ? sortParam : 'house';
   const [shown, setShown] = useState(PAGE);
+  // Draft text input: typing updates local state only; the URL (and filtered
+  // list) commits after a short pause, so keystrokes are never dropped by a
+  // re-render racing the navigation.
+  const [draftQ, setDraftQ] = useState(q);
+  useEffect(() => {
+    if (draftQ !== q) setDraftQ(q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+  useEffect(() => {
+    if (draftQ === q) return;
+    const t = setTimeout(() => {
+      void navigate({ to: '.', search: { ...params, q: draftQ || undefined }, replace: true });
+    }, 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftQ]);
+  useEffect(() => {
+    setShown(PAGE);
+  }, [q]);
 
   const setParam = (key: string, value: string) => {
     void navigate({
@@ -175,7 +200,7 @@ function Projects({ scope, datasets }: { scope: ScopeResult; datasets: DatasetIn
         <div className="toolbar">
           <label className="field field-grow">
             <span className="label">Search</span>
-            <input type="search" value={q} placeholder="Barangay, road, school, office…" onChange={(e) => setParam('q', e.target.value)} />
+            <input type="search" value={draftQ} placeholder="Barangay, road, school, office…" onChange={(e) => setDraftQ(e.target.value)} />
           </label>
           <label className="field">
             <span className="label">Program</span>

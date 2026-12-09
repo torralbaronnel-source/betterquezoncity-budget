@@ -13,7 +13,7 @@
  * snapshot (warning) so builds never break offline; with no snapshot at all
  * it fails the build.
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { asyncBufferFromUrl, parquetReadObjects } from 'hyparquet';
@@ -42,11 +42,12 @@ function inScope(row) {
 const KEEP = [
   'id', 'house_id', 'status', 'title', 'hb_title', 'renamed', 'region', 'office',
   'program', 'pap', 'nep_php', 'house_php', 'senate_php', 'change_php',
-  'house_page', 'senate_page', 'matched_by',
+  'house_page', 'senate_page', 'matched_by', 'listed',
 ];
 
 let rows = [];
 const sources = {};
+const failures = [];
 for (const version of [
   { key: 'cr', base: ASSETS },
   { key: 'r2', base: `${ASSETS}/r2` },
@@ -68,17 +69,25 @@ for (const version of [
       rows = rows.concat(kept);
       console.log(`senate snapshot: ${version.key}/${ds} — ${objects.length} rows, ${kept.length} QC-scoped`);
     } catch (err) {
+      failures.push(`${version.key}/${ds}: ${err.message}`);
       console.warn(`senate snapshot: ${version.key}/${ds} FAILED (${err.message})`);
     }
   }
 }
 
-if (rows.length === 0) {
+// Sanity floor: QC DPWH rows per version should be in the hundreds; a
+// near-empty fetch means the upstream shape changed — never overwrite.
+for (const v of ['cr', 'r2']) {
+  const n = rows.filter((r) => r.version === v && r.dataset === 'dpwh').length;
+  if (n < 100) failures.push(`${v}/dpwh: only ${n} QC rows (floor 100)`);
+}
+
+if (failures.length) {
   if (existsSync(outPath)) {
-    console.warn('senate snapshot: keeping existing committed snapshot');
+    console.warn(`senate snapshot: failures (${failures.join('; ')}) — keeping committed snapshot`);
     process.exit(0);
   }
-  throw new Error('senate snapshot: no rows fetched and no existing snapshot');
+  throw new Error(`senate snapshot: failures (${failures.join('; ')}) and no existing snapshot`);
 }
 
 mkdirSync(dirname(outPath), { recursive: true });
@@ -89,5 +98,6 @@ const snapshot = {
   note: 'Senate versions of HB 10858 (FY2027 GAB), QC scope only: Committee Report (Nov 2026) and second reading, for third reading (Dec 2026). Committee-report/second-reading stage — not enacted; bicameral conference follows. Amounts compared per version, never added.',
   rows,
 };
-writeFileSync(outPath, JSON.stringify(snapshot));
+writeFileSync(`${outPath}.tmp`, JSON.stringify(snapshot));
+renameSync(`${outPath}.tmp`, outPath);
 console.log(`senate snapshot: wrote ${rows.length} QC rows -> src/qc-data/qc-senate-2027.json`);
