@@ -10,10 +10,12 @@
  * are held out of them, as the API holds them out.
  */
 import { Link } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
 import type { DistrictCard, DistrictOffice, Envelope } from '../api/types';
 import { BRIDGE_GROUPS } from '../api/types';
 import { count, php, phpDelta, plural } from '../lib/format';
 import { usePortal } from '../lib/portal-context';
+import { qcRepBillsQueryOptions } from '../lib/juris';
 import type { QueryReport, ScopedProject } from '../lib/scope';
 import { Await, External } from './Bits';
 
@@ -202,6 +204,7 @@ function Office({ view }: { view: OfficeView }) {
 function District({ row }: { row: DistrictRow }) {
   const rep = row.card?.representative ?? null;
   const portrait = rep?.portrait ?? null;
+  const bills = useQuery(qcRepBillsQueryOptions()).data?.get(row.label);
   return (
     <li className="odistrict">
       {portrait ? (
@@ -227,6 +230,19 @@ function District({ row }: { row: DistrictRow }) {
           {row.card && <External href={row.card.url}>District page</External>}
           {row.alsoServedBy.length > 0 && <span className="muted">also served by {row.alsoServedBy.join(', ')}</span>}
         </p>
+        {bills && (
+          <p className="small">
+            Bills authored/co-authored (20th Congress, Juris.ph):{' '}
+            <strong>{bills.total}</strong>
+            {bills.latestNumber && (
+              <>
+                {' '}
+                · Latest {bills.latestNumber}
+                {bills.latestTitle ? ` — ${bills.latestTitle.slice(0, 80)}${bills.latestTitle.length > 80 ? '…' : ''}` : ''}
+              </>
+            )}
+          </p>
+        )}
       </div>
     </li>
   );
