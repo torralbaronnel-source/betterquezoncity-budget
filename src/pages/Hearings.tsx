@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { External } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
@@ -130,7 +131,9 @@ export default function Hearings() {
                 <p className="label">
                   {h.agency} · {h.date ? date(h.date) : '—'} · {h.status}
                 </p>
-                <h3>{h.topicTitle}</h3>
+                <h3>
+                  <Link to={`/hearings/${h.videoId}/${h.topicIndex}`}>{h.topicTitle}</Link>
+                </h3>
                 <p>{h.summary.slice(0, 320)}{h.summary.length > 320 ? '…' : ''}</p>
                 {h.moments[0] && (
                   <blockquote>

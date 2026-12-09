@@ -45,6 +45,131 @@ interface RawHearingSearch {
   }[];
 }
 
+export interface HearingThreadMoment {
+  seconds: number;
+  timestamp: string;
+  speaker: string;
+  side: string;
+  kind: string;
+  said: string;
+  url: string;
+}
+
+export interface HearingFigure {
+  amount_text: string;
+  amount: number | null;
+  what: string;
+  speaker: string;
+  timestamp: string;
+  url: string;
+}
+
+export interface HearingAction {
+  action: string;
+  kind: string;
+  who: string;
+  timestamp: string;
+  url: string;
+}
+
+export interface HearingTopicDetail {
+  videoId: string;
+  index: number;
+  topic: string;
+  status: string;
+  summary: string;
+  question: string;
+  agencyPosition: string;
+  outcome: string;
+  firstSeconds: number | null;
+  url: string;
+  positions: { who: string; position: string }[];
+  figures: HearingFigure[];
+  actions: HearingAction[];
+  momentCount: number;
+  thread: HearingThreadMoment[];
+}
+
+interface RawTopicDetail {
+  data: {
+    video_id: string;
+    index: number;
+    topic: string;
+    status: string;
+    summary: string;
+    question: string;
+    agency_position: string;
+    outcome: string;
+    first_seconds: number | null;
+    url: string;
+    positions?: { who: string; position: string }[];
+    figures?: HearingFigure[];
+    actions?: HearingAction[];
+    moment_count?: number;
+    thread?: HearingThreadMoment[];
+  };
+  meta?: { title?: string; agency?: string; hearing_date?: string | null };
+}
+
+export async function getHearingTopic(
+  videoId: string,
+  topicIndex: number,
+): Promise<HearingTopicDetail & { hearingTitle: string; agency: string; date: string | null }> {
+  const env = await budgetClient.json<RawTopicDetail>(
+    `/api/v1/hearings/${encodeURIComponent(videoId)}/topics/${topicIndex}`,
+  );
+  const d = env.data;
+  return {
+    videoId: d.video_id,
+    index: d.index,
+    topic: d.topic,
+    status: d.status,
+    summary: d.summary ?? '',
+    question: d.question ?? '',
+    agencyPosition: d.agency_position ?? '',
+    outcome: d.outcome ?? '',
+    firstSeconds: d.first_seconds ?? null,
+    url: d.url ?? '',
+    positions: d.positions ?? [],
+    figures: d.figures ?? [],
+    actions: d.actions ?? [],
+    momentCount: d.moment_count ?? d.thread?.length ?? 0,
+    thread: d.thread ?? [],
+    hearingTitle: env.meta?.title ?? '',
+    agency: env.meta?.agency ?? '',
+    date: env.meta?.hearing_date ?? null,
+  };
+}
+
+export interface TranscriptSegment {
+  seconds: number;
+  timestamp: string;
+  speaker: string;
+  text: string;
+  url: string;
+}
+
+/** Raw machine transcript window (speaker codes only — see HearingTopic page note). */
+export async function getTranscript(
+  videoId: string,
+  from: number,
+  to: number,
+): Promise<TranscriptSegment[]> {
+  const env = await budgetClient.json<{ data: TranscriptSegment[] }>(
+    `/api/v1/hearings/${encodeURIComponent(videoId)}/transcript`,
+    { from, to },
+  );
+  return env.data ?? [];
+}
+
+export const HEARING_STATUS_LABELS: Record<string, string> = {
+  resolved: 'Naresolba sa hearing',
+  committed: 'May pangako/kumitment ang ahensya',
+  parked: 'Ipinagpaliban',
+  unresolved: 'Hindi pa naresolba',
+  informational: 'Pang-impormasyon lang',
+};
+
 export async function searchHearings(
   q: string,
   opts: { status?: string; offset?: number; limit?: number; fiscalYear?: number } = {},
