@@ -3,24 +3,19 @@ import { Link, useParams } from '@tanstack/react-router';
 import type { DistrictCard } from '../api/types';
 import { Await, External } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
+import { phpFull } from '../lib/format';
 import { usePortal } from '../lib/portal-context';
 import {
+  composeLetterHtml,
   composeLetterText,
   letterDownloadName,
   letterSlug,
   type LetterInput,
   type LetterRowIn,
 } from '../lib/letter';
+import type { QueryReport, ScopedProject } from '../lib/scope';
 
-function toRow(r: {
-  title: string;
-  nep_php: number | null;
-  house_php: number | null;
-  delta_php: number | null;
-  nep_page: number | null;
-  hgab3_page: number | null;
-  held: boolean;
-}): LetterRowIn {
+function toRow(r: ScopedProject): LetterRowIn {
   return {
     title: r.title,
     nepPhp: r.nep_php,
@@ -29,13 +24,16 @@ function toRow(r: {
     nepPage: r.nep_page,
     housePage: r.hgab3_page,
     held: r.held,
+    dataset: r.dataset,
+    id: r.id,
+    nepPdf: r.pdf_url.nep ?? null,
+    housePdf: r.pdf_url.hgab3 ?? r.pdf_url.hgab2 ?? null,
   };
 }
 
 export default function LetterDetail() {
   const { slug = '' } = useParams({ strict: false });
   const { districts, scope, config } = usePortal();
-  const [copied, setCopied] = useState(false);
 
   return (
     <main className="page main">
@@ -55,7 +53,7 @@ export default function LetterDetail() {
           }
           return (
             <Await state={scope} what="projects">
-              {(s) => <LetterBody card={card} cards={cards} s={s} slug={slug} copied={copied} setCopied={setCopied} portalUrl={config.siteUrl ?? ''} />}
+              {(s) => <LetterBody card={card} cards={cards} scope={s} slug={slug} portalUrl={config.siteUrl ?? ''} />}
             </Await>
           );
         }}
@@ -67,32 +65,46 @@ export default function LetterDetail() {
 function LetterBody({
   card,
   cards,
-  s,
+  scope,
   slug,
-  copied,
-  setCopied,
   portalUrl,
 }: {
   card: DistrictCard;
   cards: DistrictCard[];
-  s: { projects: import('../lib/scope').ScopedProject[]; queries: import('../lib/scope').QueryReport[] };
+  scope: { projects: ScopedProject[]; queries: QueryReport[] };
   slug: string;
-  copied: boolean;
-  setCopied: (v: boolean) => void;
   portalUrl: string;
 }) {
-  const text = useMemo(() => {
+  const [copied, setCopied] = useState(false);
+
+  const recipients: LetterInput['recipients'] = useMemo(() => {
     const cardById = new Map(cards.map((c) => [c.id, c]));
+    const coServed = new Map<string, string>();
+    for (const o of card.offices) for (const d of o.co_served_districts) coServed.set(d.id, d.label);
+    return [
+      { name: card.representative?.name ?? null, districtLabel: card.label, own: true },
+      ...[...coServed.entries()]
+        .filter(([id]) => id !== card.id)
+        .map(([id, label]) => ({
+          name: cardById.get(id)?.representative?.name ?? null,
+          districtLabel: label,
+          own: false,
+        })),
+    ];
+  }, [card, cards]);
+
+  const { text, html } = useMemo(() => {
     const queryByOffice = new Map<string, string>();
-    for (const q of s.queries) for (const o of q.officeLens?.offices ?? []) queryByOffice.set(o.id, q.label);
+    for (const q of scope.queries) for (const o of q.officeLens?.offices ?? []) queryByOffice.set(o.id, q.label);
     const printedNames = card.offices.map(
       (o) =>
         queryByOffice.get(o.id) ??
         o.years?.find((y) => y.fy === 2027 && y.stage === 'hgab3' && y.matched_label)?.matched_label ??
         o.name,
     );
-
-    const officeProjects = s.projects.filter((p) => p.office != null && printedNames.includes(p.office));
+    const officeProjects = scope.projects.filter(
+      (p) => p.office != null && printedNames.includes(p.office),
+    );
     const inserted = officeProjects
       .filter((p) => p.bridge_group === 'house_only')
       .sort((a, b) => (b.house_php ?? 0) - (a.house_php ?? 0))
@@ -127,20 +139,7 @@ function LetterBody({
             droppedPhp: fy.reduce((sum, x) => sum + x!.bridge.groups.nep_only.php, 0),
           };
 
-    const coServed = new Map<string, string>();
-    for (const o of card.offices) for (const d of o.co_served_districts) coServed.set(d.id, d.label);
-    const recipients: LetterInput['recipients'] = [
-      { name: card.representative?.name ?? null, districtLabel: card.label, own: true },
-      ...[...coServed.entries()]
-        .filter(([id]) => id !== card.id)
-        .map(([id, label]) => ({
-          name: cardById.get(id)?.representative?.name ?? null,
-          districtLabel: label,
-          own: false,
-        })),
-    ];
-
-    return composeLetterText({
+    const input: LetterInput = {
       districtLabel: card.label,
       officeNames: printedNames,
       tier: card.attribution.code === 'A' || card.attribution.code === 'B' ? card.attribution.code : null,
@@ -150,8 +149,9 @@ function LetterBody({
       adjusted,
       dropped,
       portalUrl: portalUrl || 'https://quezon-city-budget.lovable.app',
-    });
-  }, [card, cards, s, portalUrl]);
+    };
+    return { text: composeLetterText(input), html: composeLetterHtml(input), figures, officeNames: printedNames };
+  }, [card, cards, scope, portalUrl, recipients]);
 
   const download = () => {
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
@@ -165,46 +165,97 @@ function LetterBody({
     URL.revokeObjectURL(url);
   };
 
+  const n = recipients.length;
+
   return (
     <>
       <PageHead
-        eyebrow={<>FY 2027<span className="sep">·</span>Write to your representative</>}
-        title={`Letter to the representative of ${card.label}`}
+        eyebrow={
+          <>
+            FY2027<span className="sep">·</span>House Bill 10858<span className="sep">·</span>
+            <Link to="/letter">Write a letter</Link>
+            <span className="sep">·</span>
+            {card.label}
+          </>
+        }
+        title={`${card.label}: letter to ${n} representative${n === 1 ? '' : 's'}`}
       >
         <p>
-          Download the letter as text, fill in your name and address, sign with your barangay
-          mates on the signature sheet, and send it to the House address printed in the letter.
-          Figures are the office&apos;s as published — shared totals are never split, and a
-          project with no NEP match is a candidate to explain, not proof of wrongdoing.
+          A letter to the {n} representative{n === 1 ? '' : 's'} of the districts the{' '}
+          {card.offices.map((o) => o.name).join(' and ')} serves, on the projects the House bill
+          lists for that office. Download it, fill in the
+          parts in [square brackets], sign with your barangay mates on the signature sheet, and
+          send it to the House address printed in the letter.
         </p>
       </PageHead>
-      <p>
-        <button type="button" className="button button-primary" onClick={download}>
-          Download letter (.txt)
-        </button>{' '}
-        <button
-          type="button"
-          className="button"
-          onClick={() => {
-            void navigator.clipboard
-              .writeText(text)
-              .then(() => setCopied(true))
-              .catch(() => setCopied(false));
-          }}
-        >
-          {copied ? 'Copied' : 'Copy text'}
-        </button>{' '}
-        <span className="muted">
-          Print from your browser (Ctrl/Cmd+P) to save as PDF and sign.
-        </span>
-      </p>
-      <pre className="letter-text">{text}</pre>
+
+      <div className="lt-layout">
+        <aside className="lt-side">
+          <div className="lt-box">
+            <h2>Download</h2>
+            <div className="lt-btns">
+              <button type="button" className="lt-btn is-primary" onClick={() => window.print()}>
+                PDF<span>to print and sign</span>
+              </button>
+              <button type="button" className="lt-btn" onClick={download}>
+                Text<span>to edit</span>
+              </button>
+            </div>
+            <p>
+              The text file opens in Word, Google Docs or any editor. Print saves as PDF from
+              your browser dialog.
+            </p>
+            <p>
+              <button
+                type="button"
+                className="button button-quiet"
+                onClick={() => {
+                  void navigator.clipboard
+                    .writeText(text)
+                    .then(() => setCopied(true))
+                    .catch(() => setCopied(false));
+                }}
+              >
+                {copied ? 'Copied' : 'Copy text'}
+              </button>
+            </p>
+          </div>
+
+          <div className="lt-box">
+            <h2>Recipients</h2>
+            <ul className="lt-recipients">
+              {recipients.map((r) => (
+                <li key={r.districtLabel}>
+                  <strong>
+                    {r.name ?? 'Name not listed'}
+                    {r.own && <span className="lt-own">your district</span>}
+                  </strong>
+                  <span>{r.districtLabel}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lt-box">
+            <h2>How to send it</h2>
+            <ol className="lt-steps">
+              <li>Fill in every part in [square brackets]: your name, address, contact details, and date.</li>
+              <li>Print it, or edit the text file first. Sign above your printed name.</li>
+              <li>Ask neighbors to sign the signature sheet (20 lines) and attach it.</li>
+              <li>Send the signed letter and annexes to the House address in the letter — by mail, courier, or hand delivery to the representative&apos;s office. Keep a copy.</li>
+              <li>Share the reply with your community and post it where others can read it.</li>
+            </ol>
+          </div>
+        </aside>
+
+        <div className="lt-paper" dangerouslySetInnerHTML={{ __html: html }} />
+      </div>
+
       <p className="fine">
-        Source: NEP FY2027 and House Bill 10858 via the BetterGov.ph Budget API. This portal
-        prepared the letter text; sending it is yours to do. Official complaints and requests
-        for records also go through the House, the DPWH, and the Freedom of Information portal.
-      </p>
-      <p>
+        Source: NEP FY2027 and House Bill 10858 via the BetterGov.ph Budget API. Prepared with
+        the Better Quezon City budget portal; sending the letter is yours to do. Official
+        complaints and records requests also go through the House, the DPWH, and the Freedom of
+        Information portal.{' '}
         <External href={card.url}>This district on budget.bettergov.ph</External>
       </p>
     </>
