@@ -110,11 +110,23 @@ export const nepRollupQueryOptions = (departmentId: string, dimension: string) =
   queryOptions({
     ...queryDefaults,
     queryKey: [...rootKey(), "nep-rollup", departmentId, dimension],
-    queryFn: () =>
-      budgetClient.json<import("../api/types").NepEnvelope<import("../api/types").NepRollupRow[]>>(
-        `/api/v1/nep/2027/departments/${departmentId}/rollups/${dimension}`,
-        { limit: 200 },
-      ),
+    queryFn: async () => {
+      // Follow next_cursor: DPWH operating units alone run past one page
+      // (217 rows), and a silent truncation could drop a QC office.
+      const path = `/api/v1/nep/2027/departments/${departmentId}/rollups/${dimension}`;
+      const first = await budgetClient.json<import("../api/types").NepEnvelope<import("../api/types").NepRollupRow[]>>(path, { limit: 200 });
+      const rows = [...first.data];
+      let cursor = first.next_cursor;
+      const seen = new Set<string>();
+      while (cursor && !seen.has(cursor)) {
+        seen.add(cursor);
+        const page = await budgetClient.json<import("../api/types").NepEnvelope<import("../api/types").NepRollupRow[]>>(path, { limit: 200, cursor });
+        if (!page.data.length) break;
+        rows.push(...page.data);
+        cursor = page.next_cursor;
+      }
+      return { ...first, data: rows };
+    },
   });
 
 export const datasetRegionsQueryOptions = (dataset: string) =>

@@ -2,24 +2,21 @@
 export function php(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return '—';
   const sign = n < 0 ? '−' : '';
-  let a = Math.abs(n);
-  let div = 1;
-  let suffix = '';
-  // Promote past a unit when rounding would print 1,000 of the smaller one.
-  for (const [d, s] of [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']] as const) {
-    if (a >= d) { div = d; suffix = s; break; }
+  const a = Math.abs(n);
+  const units: [number, string][] = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
+  let tier = units.findIndex(([d]) => a >= d);
+  if (tier === -1) return sign + '₱' + Math.round(a).toLocaleString('en-US');
+  let [div, suffix] = units[tier]!;
+  let digits = a / div >= 100 ? 1 : 2;
+  let rounded = Math.round((a / div) * 10 ** digits) / 10 ** digits;
+  // Rounding can push 999.95K to 1,000.0K — promote to the next unit instead.
+  if (rounded >= 1000 && tier > 0) {
+    tier -= 1;
+    [div, suffix] = units[tier]!;
+    digits = 1;
+    rounded = Math.round((a / div) * 10) / 10;
   }
-  let v = a / div;
-  const digits = Math.abs(v) >= 100 ? 1 : 2;
-  let rounded = Number(v.toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: 1 }));
-  if (rounded >= 1000 && div < 1e12) {
-    div *= 1000;
-    suffix = div === 1e3 ? 'K' : div === 1e6 ? 'M' : div === 1e9 ? 'B' : 'T';
-    v = a / div;
-    rounded = Number(v.toLocaleString('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 1 }));
-  }
-  if (div === 1) return sign + '₱' + Math.round(a).toLocaleString('en-US');
-  return `${sign}₱${rounded.toLocaleString('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 1 })}${suffix}`;
+  return `${sign}₱${rounded.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: digits })}${suffix}`;
 }
 
 /** Exact pesos: ₱4,744,932,000. */

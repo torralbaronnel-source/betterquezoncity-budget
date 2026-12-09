@@ -178,7 +178,7 @@ function GaaQuestions() {
       </section>
     );
   }
-  if (query.isPending || !result) {
+  if (query.isPending || (!result && !query.isError)) {
     return (
       <section className="section" aria-labelledby="g-h">
         <h2 id="g-h" className="section-h">The questions for the 2020–2026 budgets</h2>
@@ -201,6 +201,8 @@ function GaaQuestions() {
       </section>
     );
   }
+
+  if (!result) return null;
 
   return (
     <section className="section" aria-labelledby="g-h">

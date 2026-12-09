@@ -9,7 +9,7 @@ const fallbackDescription = "Check a Quezon City budget project’s NEP and Hous
 
 export const Route = createFileRoute("/projects/$dataset/$id")({
   loader: async ({ context, params }) => {
-    if (!(DATASET_KEYS as readonly string[]).includes(params.dataset)) return null;
+    if (!(DATASET_KEYS as readonly string[]).includes(params.dataset)) throw notFound();
     try {
       return await context.queryClient.ensureQueryData(
         projectQueryOptions(params.dataset as DatasetKey, params.id),

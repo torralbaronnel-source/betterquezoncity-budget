@@ -80,14 +80,14 @@ export function senateRows(version: SenateVersion): SenateRow[] {
 }
 
 export const SENATE_STATUS_LABELS: Record<string, string> = {
-  cut: 'Removed in the Senate committee report',
-  reduced: 'Reduced in the Senate committee report',
-  raised: 'Raised in the Senate committee report',
-  added: 'Added in Senate second reading',
+  cut: 'Removed in the Senate',
+  reduced: 'Reduced in the Senate',
+  raised: 'Raised in the Senate',
+  added: 'Added in the Senate',
   renamed: 'Renamed, amount unchanged',
-  unchanged: 'Same amount in the Senate committee report',
+  unchanged: 'Same amount in the Senate',
   untouched: 'Same amount — not touched by the Senate',
-  nep_only: 'In the NEP only — not in the House bill or Senate report',
+  nep_only: 'In the NEP only — not in the House bill or Senate versions',
 };
 
 const ANNEX_PDF: Record<SenateVersion, Record<string, string>> = {
@@ -132,5 +132,5 @@ export function senateSnapshotDate(): string {
   const d = new Date(SENATE.fetchedAt);
   return Number.isNaN(d.getTime())
     ? '—'
-    : new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium' }).format(d);
+    : new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeZone: 'Asia/Manila' }).format(d);
 }

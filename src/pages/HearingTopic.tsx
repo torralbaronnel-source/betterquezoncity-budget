@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { External } from '../components/Bits';
+import { External, safeHref } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
 import { date } from '../lib/format';
 import {
@@ -18,8 +18,11 @@ export default function HearingTopic() {
   const [transcriptLoading, setTranscriptLoading] = useState(false);
   const [transcriptError, setTranscriptError] = useState<string | null>(null);
 
-  // A different topic starts with no transcript loaded.
+  // A different topic starts with no transcript loaded. The generation
+  // counter also discards any in-flight fetch for the previous topic.
+  const transcriptGenRef = useRef(0);
   useEffect(() => {
+    transcriptGenRef.current += 1;
     setTranscript(null);
     setTranscriptLoading(false);
     setTranscriptError(null);
@@ -28,24 +31,39 @@ export default function HearingTopic() {
   const query = useQuery({
     queryKey: ['hearing-topic', videoId, index],
     queryFn: () => getHearingTopic(videoId, index),
-    enabled: videoId !== '' && Number.isFinite(index),
+    enabled: videoId !== '' && Number.isInteger(index) && index >= 0,
   });
 
   const topic = query.data;
 
   const loadTranscript = async () => {
     if (transcript || transcriptLoading || !topic) return;
+    const generation = transcriptGenRef.current;
     setTranscriptLoading(true);
     setTranscriptError(null);
     try {
       const from = topic.firstSeconds ?? 0;
-      setTranscript(await getTranscript(videoId, from, from + 600));
+      const segments = await getTranscript(videoId, from, from + 600);
+      if (transcriptGenRef.current !== generation) return;
+      setTranscript(segments);
     } catch (e) {
+      if (transcriptGenRef.current !== generation) return;
       setTranscriptError(e instanceof Error ? e.message : 'Transcript unavailable right now.');
     } finally {
-      setTranscriptLoading(false);
+      if (transcriptGenRef.current === generation) setTranscriptLoading(false);
     }
   };
+
+  if (!Number.isInteger(index) || index < 0) {
+    return (
+      <main className="page main">
+        <p className="crumbs">
+          <Link to="/hearings">← All hearing matches</Link>
+        </p>
+        <p className="state">This hearing topic does not exist.</p>
+      </main>
+    );
+  }
 
   return (
     <main className="page main">
@@ -54,6 +72,9 @@ export default function HearingTopic() {
       </p>
       {query.isLoading && <p className="state">Loading hearing topic…</p>}
       {query.error && (
+        (query.error as { status?: number })?.status === 404 ? (
+          <p className="state">This hearing topic does not exist. <Link to="/hearings">Back to hearing matches →</Link></p>
+        ) : (
         <div className="state" role="alert">
           <p>
             <strong>Hearing topic unavailable right now.</strong>{' '}
@@ -63,6 +84,7 @@ export default function HearingTopic() {
             Try again
           </button>
         </div>
+        )
       )}
       {topic && (
         <>
@@ -159,7 +181,7 @@ export default function HearingTopic() {
                 {topic.figures.map((f, i) => (
                   <li key={i}>
                     {f.what} — <strong>{f.amount_text}</strong> ({f.speaker},{' '}
-                    <a href={f.url} target="_blank" rel="noopener">{f.timestamp} ↗</a>)
+                    {safeHref(f.url) ? <a href={f.url} target="_blank" rel="noopener">{f.timestamp} ↗</a> : <span className="muted">{f.timestamp}</span>})
                   </li>
                 ))}
               </ul>
@@ -173,7 +195,7 @@ export default function HearingTopic() {
                 {topic.actions.map((a, i) => (
                   <li key={i}>
                     {a.action} <span className="muted">({a.who} ·{' '}
-                      <a href={a.url} target="_blank" rel="noopener">{a.timestamp} ↗</a>)</span>
+                      {safeHref(a.url) ? <a href={a.url} target="_blank" rel="noopener">{a.timestamp} ↗</a> : <span>{a.timestamp}</span>})</span>
                   </li>
                 ))}
               </ul>
@@ -199,9 +221,13 @@ export default function HearingTopic() {
                   )}
                   <p>
                     {m.said}{' '}
-                    <a href={m.url} target="_blank" rel="noopener" className="muted">
-                      {m.timestamp} ↗
-                    </a>
+                    {safeHref(m.url) ? (
+                      <a href={m.url} target="_blank" rel="noopener" className="muted">
+                        {m.timestamp} ↗
+                      </a>
+                    ) : (
+                      <span className="muted">{m.timestamp}</span>
+                    )}
                   </p>
                 </div>
               );
@@ -216,6 +242,7 @@ export default function HearingTopic() {
               preserved as heard.
             </p>
             <details
+              key={`${videoId}:${index}`}
               onToggle={(e) => {
                 if ((e.currentTarget as HTMLDetailsElement).open) void loadTranscript();
               }}

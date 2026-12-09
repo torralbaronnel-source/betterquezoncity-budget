@@ -32,19 +32,49 @@ export function loadReviews(): Record<string, StoredReview> {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return {};
-    const parsed = JSON.parse(raw) as Record<string, StoredReview>;
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const out: Record<string, StoredReview> = {};
+    for (const [key, v] of Object.entries(parsed as Record<string, unknown>)) {
+      if (!v || typeof v !== 'object') continue;
+      const r = v as Partial<StoredReview>;
+      if (
+        typeof r.verdict !== 'string' ||
+        !(r.verdict in VERDICT_LABELS) ||
+        typeof r.notes !== 'string' ||
+        !Array.isArray(r.checks) ||
+        !r.checks.every((c) => typeof c === 'string') ||
+        typeof r.updatedAt !== 'string'
+      ) {
+        continue;
+      }
+      out[key] = { verdict: r.verdict as ReviewVerdict, notes: r.notes, checks: r.checks, updatedAt: r.updatedAt };
+    }
+    return out;
   } catch {
     return {};
   }
 }
 
-export function saveReviews(reviews: Record<string, StoredReview>): void {
+export function saveReviews(reviews: Record<string, StoredReview>): boolean {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
+    return true;
   } catch {
-    /* storage full/blocked: the review stays in memory for this visit */
+    return false;
   }
+}
+
+/**
+ * Merge one review into the freshest stored map and write it back, so two
+ * open tabs can't erase each other's reviews with a stale whole-map write.
+ * Returns the merged map (and whether the write succeeded via `ok`).
+ */
+export function mergeReview(key: string, review: StoredReview | null): { reviews: Record<string, StoredReview>; ok: boolean } {
+  const current = loadReviews();
+  if (review) current[key] = review;
+  else delete current[key];
+  return { reviews: current, ok: saveReviews(current) };
 }
 
 /**
@@ -91,6 +121,7 @@ export interface ChecklistItem {
 export function documentChecklist(p: ScopedProject, senate: SenateRow | null): ChecklistItem[] {
   const hasPdf = Boolean(p.pdf_url.nep || p.pdf_url.hgab3 || p.pdf_url.hgab2);
   const paired = p.bridge_group === 'unchanged' || p.bridge_group === 'increased' || p.bridge_group === 'decreased';
+  const housePage = p.pdf_url.hgab3 ? p.hgab3_page : p.hgab2_page;
   return [
     {
       id: 'nep-page',
@@ -101,8 +132,8 @@ export function documentChecklist(p: ScopedProject, senate: SenateRow | null): C
     {
       id: 'hb-page',
       label: 'House bill page',
-      found: p.house_page != null,
-      detail: p.house_page != null ? `HB p. ${p.house_page}` : 'no House-bill line matched',
+      found: housePage != null,
+      detail: housePage != null ? `HB p. ${housePage}` : 'no House-bill line matched',
     },
     { id: 'pdf', label: 'Source PDF links', found: hasPdf },
     {

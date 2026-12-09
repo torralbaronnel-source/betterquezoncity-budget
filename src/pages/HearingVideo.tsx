@@ -35,17 +35,27 @@ export default function HearingVideoPage() {
     );
   }
   if (query.isError || !query.data) {
+    const status = (query.error as { status?: number } | null)?.status;
     return (
       <main className="page main">
-        <div className="state state-error" role="alert">
-          <p>
-            <strong>Could not load this hearing.</strong>{' '}
-            {query.error instanceof Error ? query.error.message : 'The Budget API could not be reached.'}
-          </p>
-          <button type="button" className="button" onClick={() => void query.refetch()}>
-            Try again
-          </button>
-        </div>
+        {status === 404 ? (
+          <div className="state">
+            <p>
+              <strong>This hearing does not exist.</strong> The video id is not in the FY2027 hearing records.{' '}
+              <Link to="/hearings">Back to hearing matches →</Link>
+            </p>
+          </div>
+        ) : (
+          <div className="state state-error" role="alert">
+            <p>
+              <strong>Could not load this hearing.</strong>{' '}
+              {query.error instanceof Error ? query.error.message : 'The Budget API could not be reached.'}
+            </p>
+            <button type="button" className="button" onClick={() => void query.refetch()}>
+              Try again
+            </button>
+          </div>
+        )}
       </main>
     );
   }

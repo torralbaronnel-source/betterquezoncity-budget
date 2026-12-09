@@ -57,12 +57,21 @@ interface JurisAuthor {
 
 interface JurisBillsResponse {
   items?: (JurisBill & { authorCredits?: { name: string; role: string }[] })[];
-  meta?: { total?: number; primaryTotal?: number };
+  meta?: { total?: number; primaryTotal?: number; page?: number; pageCount?: number };
 }
 
 async function fetchJson<T>(path: string): Promise<T> {
   const res = await fetch(`${JURIS}${path}`, { headers: { accept: 'application/json' } });
-  if (!res.ok) throw new Error(`BatasWatch API request failed (${res.status})`);
+  if (!res.ok) {
+    let detail = '';
+    try {
+      const body = (await res.json()) as { error?: string | { message?: string }; message?: string };
+      detail = body.message ?? (typeof body.error === 'string' ? body.error : body.error?.message ?? '');
+    } catch {
+      /* non-JSON error body */
+    }
+    throw new Error(`BatasWatch API request failed (${res.status})${detail ? `: ${detail}` : ''}`);
+  }
   return (await res.json()) as T;
 }
 
@@ -112,10 +121,24 @@ export async function fetchQcRepBills(): Promise<Map<string, RepBills>> {
   const reps = await fetchQcAuthorsRaw();
   const entries = await Promise.all(
     reps.map(async (a) => {
-      try {
-        const bills = await fetchJson<JurisBillsResponse>(
+      const load = () =>
+        fetchJson<JurisBillsResponse>(
           `/api/authors/${encodeURIComponent(a.id)}/bills?page=1&per_page=3`,
         );
+      let bills: JurisBillsResponse;
+      try {
+        bills = await load();
+      } catch {
+        // One immediate retry: a transient 500 for a single rep must not pin
+        // a partial map (the query-level retry never fires on a swallowed
+        // per-rep failure, and the map is cached — see staleTime below).
+        try {
+          bills = await load();
+        } catch {
+          return null;
+        }
+      }
+      {
         const items = bills.items ?? [];
         const first = items[0];
         const canonical = a.canonicalName ?? '';
@@ -143,8 +166,6 @@ export async function fetchQcRepBills(): Promise<Map<string, RepBills>> {
             recent,
           } satisfies RepBills,
         ] as const;
-      } catch {
-        return null;
       }
     }),
   );
@@ -155,7 +176,9 @@ export const qcRepBillsQueryOptions = () =>
   queryOptions({
     queryKey: ['bataswatch', 'qc-rep-bills'],
     queryFn: fetchQcRepBills,
-    staleTime: 30 * 60 * 1000,
+    // Short staleTime: a partial map (one rep's fetch failed twice) heals on
+    // the next mount instead of pinning a missing rep for 30 minutes.
+    staleTime: 5 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     retry: 1,
   });
@@ -200,6 +223,7 @@ export async function fetchAuthorBills(
   const d = await fetchJson<JurisBillsResponse>(
     `/api/authors/${encodeURIComponent(authorId)}/bills?page=${page}&per_page=${perPage}`,
   );
+  const pages = d.meta?.pageCount ?? Math.max(1, Math.ceil((d.meta?.total ?? 0) / perPage));
   return {
     items: (d.items ?? []).map((b) => ({
       id: b.id,
@@ -215,7 +239,8 @@ export async function fetchAuthorBills(
       role: b.authorCredits?.find((c) => c.name === canonicalName)?.role ?? null,
     })),
     total: d.meta?.total ?? (d.items?.length ?? 0),
-    page,
+    // The API clamps out-of-range pages server-side; report the clamped page.
+    page: Math.min(page, pages),
     perPage,
   };
 }
@@ -229,17 +254,22 @@ export interface SemanticBill extends JurisBill {
 
 /** Topic (semantic) search over measures, with BatasWatch analysis summaries. */
 export async function fetchSemanticBills(q: string, limit = 24): Promise<SemanticBill[]> {
+  const query = q.trim();
+  if (query.length < 2) return [];
+  const clampedLimit = Math.min(50, Math.max(1, limit));
   const d = await fetchJson<{
     items?: (JurisBill & {
+      measureId?: string;
       score?: number;
       summary?: string | null;
       purpose?: string | null;
       authors?: string[];
       officialSourceUrl?: string | null;
     })[];
-  }>(`/api/search/vector?q=${encodeURIComponent(q)}&limit=${limit}`);
+  }>(`/api/search/vector?q=${encodeURIComponent(query)}&limit=${clampedLimit}`);
   return (d.items ?? []).map((b) => ({
-    id: b.id,
+    // Semantic items key the measure as measureId, not id.
+    id: b.id ?? (b as { measureId?: string }).measureId ?? b.number,
     chamber: b.chamber,
     number: b.number,
     title: b.title,

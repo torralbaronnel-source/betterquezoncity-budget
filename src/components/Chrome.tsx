@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { KIND_LABELS, shortNameOf } from '../config';
 import { usePortal } from '../lib/portal-context';
@@ -160,11 +160,22 @@ function NavDropdown({
   const [hoverOpen, setHoverOpen] = useState(false);
   const [clickOpen, setClickOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const open = hoverOpen || clickOpen;
   const closeAll = () => {
     setHoverOpen(false);
     setClickOpen(false);
   };
+  // A click-pinned menu closes on any pointer press outside this dropdown
+  // (also prevents two menus staying open when tapping between them).
+  useEffect(() => {
+    if (!clickOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setClickOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [clickOpen]);
   const bareHash = hash.replace(/^#/, '');
   const isActive = (c: NavChild) => {
     if (pathname !== c.to) return false;
@@ -174,6 +185,7 @@ function NavDropdown({
   const anyActive = childrenItems.some(isActive);
   return (
     <div
+      ref={wrapRef}
       className="nav-drop"
       onMouseEnter={() => setHoverOpen(true)}
       onMouseLeave={(e) => {
@@ -196,7 +208,12 @@ function NavDropdown({
         className={`nav-drop-btn${anyActive ? ' active' : ''}`}
         aria-expanded={open}
         aria-haspopup="true"
-        onClick={() => setClickOpen((v) => !v)}
+        onClick={() => {
+          // Toggling off must also clear hover state, or a hover-opened menu
+          // can never be click-closed while the pointer is over it.
+          setHoverOpen(false);
+          setClickOpen((v) => !v);
+        }}
       >
         {label} <span className="nav-caret" aria-hidden="true">▾</span>
       </button>
@@ -207,7 +224,7 @@ function NavDropdown({
               key={c.label}
               to={c.to}
               hash={(c.hash ?? '').replace(/^#/, '')}
-              activeOptions={{ exact: true, includeHash: true }}
+              activeOptions={{ exact: true, includeHash: true, includeSearch: false }}
               role="menuitem"
               onClick={closeAll}
             >

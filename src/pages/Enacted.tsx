@@ -5,7 +5,7 @@
  * - every program, activity or project in any department whose name names one
  *   of the portal's places, with its appropriation in each year.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearch } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type { DistrictCard, DistrictOffice, Envelope } from '../api/types';
@@ -186,6 +186,10 @@ function Programs({ result, placeList }: { result: GaaResult; placeList: string 
 
   // Draft search box: local typing state, URL commits after a pause.
   const [draftQ, setDraftQ] = useState(q);
+  const paramsRef = useRef(params);
+  useEffect(() => {
+    paramsRef.current = params;
+  });
   useEffect(() => {
     if (draftQ !== q) setDraftQ(q);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -193,7 +197,7 @@ function Programs({ result, placeList }: { result: GaaResult; placeList: string 
   useEffect(() => {
     if (draftQ === q) return;
     const t = setTimeout(() => {
-      void navigate({ to: '.', search: { ...params, q: draftQ || undefined }, replace: true });
+      void navigate({ to: '.', search: { ...paramsRef.current, q: draftQ || undefined }, replace: true });
     }, 300);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -6,7 +6,7 @@ import { usePortal } from '../lib/portal-context';
 import type { Reason } from '../lib/scope';
 
 /** Only web-safe hrefs become links; other schemes (e.g. javascript:) render as text. */
-function safeHref(href: string): boolean {
+export function safeHref(href: string): boolean {
   return /^(https?:)?\/\//i.test(href) || href.startsWith('/') || href.startsWith('#');
 }
 

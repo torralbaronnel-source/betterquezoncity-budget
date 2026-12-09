@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { External } from '../components/Bits';
+import { External, safeHref } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
 import { date } from '../lib/format';
 import { searchHearings, type HearingMatch } from '../lib/hearings';
@@ -24,6 +24,7 @@ export default function Hearings() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [capped, setCapped] = useState(false);
   // Guards loadMore appends against resolving into a newer search's list.
   const generationRef = useRef(0);
 
@@ -31,6 +32,7 @@ export default function Hearings() {
     generationRef.current += 1;
     setExtra([]);
     setDone(false);
+    setCapped(false);
     setMoreError(null);
     setLoadingMore(false);
   }, [appliedQ, status]);
@@ -62,7 +64,12 @@ export default function Hearings() {
       });
       if (generationRef.current !== generation) return;
       setExtra((prev) => [...prev, ...r.items]);
-      if (r.items.length < PAGE_SIZE) setDone(true);
+      if (r.items.length < PAGE_SIZE) {
+        setDone(true);
+        // The search endpoint returns at most its first 100 matches; say so
+        // instead of silently stopping.
+        if (r.items.length === 0 && PAGE_SIZE + extra.length >= 100) setCapped(true);
+      }
     } catch (err) {
       if (generationRef.current !== generation) return;
       setMoreError(err instanceof Error ? err.message : 'Loading more matches failed.');
@@ -150,9 +157,13 @@ export default function Hearings() {
                     </p>
                     <footer>
                       — {h.moments[0].speaker} ·{' '}
-                      <a href={h.moments[0].url} target="_blank" rel="noopener">
-                        {h.moments[0].timestamp} ↗
-                      </a>
+                      {safeHref(h.moments[0].url) ? (
+                        <a href={h.moments[0].url} target="_blank" rel="noopener">
+                          {h.moments[0].timestamp} ↗
+                        </a>
+                      ) : (
+                        <span>{h.moments[0].timestamp}</span>
+                      )}
                     </footer>
                   </blockquote>
                 )}
@@ -174,6 +185,11 @@ export default function Hearings() {
                   Couldn&apos;t load more ({moreError}). Try again.
                 </span>
               )}
+            </p>
+          )}
+          {capped && (
+            <p className="fine">
+              Showing the first 100 matches — the hearing search returns at most 100. Narrow the search for more specific topics.
             </p>
           )}
         </>
