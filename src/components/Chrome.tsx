@@ -130,7 +130,7 @@ export function Footer() {
               <Link to="/learn">Learn</Link> · <Link to="/explore">Explore</Link> ·{' '}
               <Link to="/leaderboard">Leaderboards</Link> · <Link to="/redflags">Red flags</Link> ·{' '}
               <Link to="/citizen-reports">Citizen reports</Link> · <Link to="/indicators">Indicators</Link> ·{' '}
-              <Link to="/contractors">Contractors</Link> · <Link to="/docs">API docs</Link> ·{' '}
+              <Link to="/nep">NEP 2027</Link> · <Link to="/contractors">Contractors</Link> · <Link to="/docs">API docs</Link> ·{' '}
               <Link to="/disclaimer">Disclaimer</Link> · <Link to="/terms">Terms</Link>
             </span>
           </li>

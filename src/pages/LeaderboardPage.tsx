@@ -5,11 +5,13 @@
  * never to people, and the documents do not say who asked for a project.
  */
 import { useMemo } from 'react';
-import { Await, ProjectLink } from '../components/Bits';
+import { useQuery } from '@tanstack/react-query';
+import { Await, External, ProjectLink } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
 import { rollup, shortOffice, topRows } from '../lib/boards';
 import { downloadText, projectsCsv } from '../lib/csv';
 import { count, php, phpDelta, phpFull } from '../lib/format';
+import { qcRepBillsQueryOptions } from '../lib/juris';
 import { usePortal } from '../lib/portal-context';
 import type { ScopedProject } from '../lib/scope';
 import { ProjectRowsTable } from './ExplorePage';
@@ -33,6 +35,8 @@ export default function LeaderboardPage() {
 }
 
 function Boards({ rows }: { rows: ScopedProject[] }) {
+  const { districts } = usePortal();
+  const billsQuery = useQuery(qcRepBillsQueryOptions());
   const largestHouse = useMemo(() => topRows(rows, (p) => p.house_php != null, (p) => p.house_php ?? 0), [rows]);
   const added = useMemo(() => topRows(rows, (p) => p.bridge_group === 'house_only', (p) => p.house_php ?? 0), [rows]);
   const dropped = useMemo(() => topRows(rows, (p) => p.bridge_group === 'nep_only', (p) => p.nep_php ?? 0), [rows]);
@@ -188,7 +192,111 @@ function Boards({ rows }: { rows: ScopedProject[] }) {
           .
         </p>
       </Board>
+
+      {districts.status === 'ready' && (
+        <Board title="Enacted budgets by office, 2020–2026" caption="Whole-office GAA totals per year, with the 2027 NEP beside them (not law)">
+          <EnactedBoard districts={districts.value} />
+        </Board>
+      )}
+
+      {billsQuery.data && districts.status === 'ready' && (
+        <Board title="Bills authored by Quezon City representatives" caption="20th Congress authored/co-authored counts from bills.juris.ph — participation credits, not budget lines">
+          <BillsBoard districts={districts.value} bills={billsQuery.data} />
+        </Board>
+      )}
     </>
+  );
+}
+
+function EnactedBoard({ districts }: { districts: import('../api/types').Envelope<import('../api/types').DistrictCard>[] }) {
+  const offices = new Map<string, import('../api/types').DistrictOffice>();
+  for (const env of districts) for (const o of env.data.offices) if (!offices.has(o.id)) offices.set(o.id, o);
+  const slot = (o: import('../api/types').DistrictOffice, fy: number, stage: string) =>
+    o.years?.find((y) => y.fy === fy && y.stage === stage)?.php ?? null;
+  return (
+    <table className="amounts">
+      <caption>DPWH office GAA totals by year (whole office), 2027 NEP for scale</caption>
+      <thead>
+        <tr>
+          <th scope="col">Office</th>
+          <th scope="col">2020</th>
+          <th scope="col">2023</th>
+          <th scope="col">2026</th>
+          <th scope="col">Change 2020→2026</th>
+          <th scope="col">2027 NEP (proposal)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {[...offices.values()].map((o) => {
+          const y2020 = slot(o, 2020, 'gaa');
+          const y2026 = slot(o, 2026, 'gaa');
+          const nep = slot(o, 2027, 'nep');
+          return (
+            <tr key={o.id}>
+              <th scope="row">{shortOffice(o.name)}</th>
+              <td className="num r" title={phpFull(y2020)}>{php(y2020)}</td>
+              <td className="num r" title={phpFull(slot(o, 2023, 'gaa'))}>{php(slot(o, 2023, 'gaa'))}</td>
+              <td className="num r" title={phpFull(y2026)}>{php(y2026)}</td>
+              <td className="num r" title={phpFull(y2020 != null && y2026 != null ? y2026 - y2020 : null)}>
+                {y2020 != null && y2026 != null ? phpDelta(y2026 - y2020) : '—'}
+              </td>
+              <td className="num r" title={phpFull(nep)}>{php(nep)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+function BillsBoard({
+  districts,
+  bills,
+}: {
+  districts: import('../api/types').Envelope<import('../api/types').DistrictCard>[];
+  bills: Map<string, import('../lib/juris').RepBills>;
+}) {
+  const reps = districts
+    .map((e) => e.data)
+    .filter((c) => c.representative)
+    .map((c) => ({
+      label: c.label,
+      name: c.representative!.name,
+      bills: bills.get(c.label),
+      url: c.representative!.bills_url,
+    }))
+    .sort((a, b) => (b.bills?.total ?? 0) - (a.bills?.total ?? 0));
+  return (
+    <table className="amounts">
+      <caption>Quezon City representatives by authored/co-authored bills (20th Congress, BatasWatch/Juris.ph)</caption>
+      <thead>
+        <tr>
+          <th scope="col">District</th>
+          <th scope="col">Representative</th>
+          <th scope="col">Bills</th>
+          <th scope="col">Primary-authored</th>
+          <th scope="col">Latest</th>
+        </tr>
+      </thead>
+      <tbody>
+        {reps.map((r) => (
+          <tr key={r.label}>
+            <th scope="row">{r.label}</th>
+            <td>
+              {r.name}
+              {r.url && (
+                <>
+                  {' '}· <External href={r.url}>bills</External>
+                </>
+              )}
+            </td>
+            <td className="num">{r.bills ? count(r.bills.total) : '—'}</td>
+            <td className="num">{r.bills ? count(r.bills.primaryTotal) : '—'}</td>
+            <td>{r.bills?.latestNumber ? `${r.bills.latestNumber}${r.bills.latestTitle ? ` — ${r.bills.latestTitle.slice(0, 80)}` : ''}` : '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 

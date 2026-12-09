@@ -170,6 +170,67 @@ export const HEARING_STATUS_LABELS: Record<string, string> = {
   informational: 'Pang-impormasyon lang',
 };
 
+export interface HearingVideo {
+  videoId: string;
+  title: string;
+  agency: string;
+  date: string | null;
+  durationSeconds: number | null;
+  youtubeUrl: string;
+  pageUrl: string;
+  topicCount: number;
+  hasTranscript: boolean;
+}
+
+export interface HearingTopicSummary {
+  index: number;
+  topic: string;
+  status: string;
+  summary: string;
+}
+
+/** One hearing video's record (GET /hearings/{video_id}). */
+export async function getHearingVideo(videoId: string): Promise<HearingVideo> {
+  const env = await budgetClient.json<{
+    data: {
+      video_id: string;
+      title: string;
+      agency: string;
+      hearing_date: string | null;
+      duration_seconds: number | null;
+      youtube_url: string;
+      page_url: string;
+      topic_count: number;
+      has_transcript: boolean;
+    };
+  }>(`/api/v1/hearings/${encodeURIComponent(videoId)}`);
+  const d = env.data;
+  return {
+    videoId: d.video_id,
+    title: d.title,
+    agency: d.agency,
+    date: d.hearing_date,
+    durationSeconds: d.duration_seconds,
+    youtubeUrl: d.youtube_url,
+    pageUrl: d.page_url,
+    topicCount: d.topic_count,
+    hasTranscript: d.has_transcript,
+  };
+}
+
+/** Every deliberation topic in one hearing video (GET /hearings/{video_id}/topics). */
+export async function getHearingTopics(videoId: string): Promise<HearingTopicSummary[]> {
+  const env = await budgetClient.json<{
+    data: { index: number; topic: string; status: string; summary: string }[];
+  }>(`/api/v1/hearings/${encodeURIComponent(videoId)}/topics`);
+  return (env.data ?? []).map((d) => ({
+    index: d.index,
+    topic: d.topic,
+    status: d.status,
+    summary: d.summary ?? '',
+  }));
+}
+
 export async function searchHearings(
   q: string,
   opts: { status?: string; offset?: number; limit?: number; fiscalYear?: number } = {},
