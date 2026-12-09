@@ -150,6 +150,7 @@ export default function Hearings() {
                   </blockquote>
                 )}
                 <p>
+                  <Link to={`/hearings/${h.videoId}`}>All topics in this hearing</Link> ·{' '}
                   <External href={h.pageUrl}>Full deliberation record</External>
                 </p>
               </article>

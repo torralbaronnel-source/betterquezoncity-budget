@@ -26,6 +26,7 @@ import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as LetterRouteImport } from './routes/letter'
 import { Route as MethodologyRouteImport } from './routes/methodology'
+import { Route as NepRouteImport } from './routes/nep'
 import { Route as RedflagsRouteImport } from './routes/redflags'
 import { Route as SenateRouteImport } from './routes/senate'
 import { Route as SourcesRouteImport } from './routes/sources'
@@ -36,6 +37,7 @@ import { Route as InfrastructureIndexRouteImport } from './routes/infrastructure
 import { Route as InfrastructureDatasetRouteImport } from './routes/infrastructure/$dataset'
 import { Route as LetterIndexRouteImport } from './routes/letter/index'
 import { Route as LetterSlugRouteImport } from './routes/letter/$slug'
+import { Route as HearingsVideoIdIndexRouteImport } from './routes/hearings/$videoId/index'
 import { Route as HearingsVideoIdTopicIndexRouteImport } from './routes/hearings/$videoId/$topicIndex'
 import { Route as ProjectsDatasetIdRouteImport } from './routes/projects/$dataset/$id'
 
@@ -124,6 +126,11 @@ const MethodologyRoute = MethodologyRouteImport.update({
   path: '/methodology',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NepRoute = NepRouteImport.update({
+  id: '/nep',
+  path: '/nep',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RedflagsRoute = RedflagsRouteImport.update({
   id: '/redflags',
   path: '/redflags',
@@ -174,6 +181,11 @@ const LetterSlugRoute = LetterSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => LetterRoute,
 } as any)
+const HearingsVideoIdIndexRoute = HearingsVideoIdIndexRouteImport.update({
+  id: '/$videoId/',
+  path: '/$videoId/',
+  getParentRoute: () => HearingsRoute,
+} as any)
 const HearingsVideoIdTopicIndexRoute =
   HearingsVideoIdTopicIndexRouteImport.update({
     id: '/$videoId/$topicIndex',
@@ -204,6 +216,7 @@ export interface FileRoutesByFullPath {
   '/learn': typeof LearnRoute
   '/letter': typeof LetterRouteWithChildren
   '/methodology': typeof MethodologyRoute
+  '/nep': typeof NepRoute
   '/redflags': typeof RedflagsRoute
   '/senate': typeof SenateRoute
   '/sources': typeof SourcesRoute
@@ -216,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/letter/': typeof LetterIndexRoute
   '/hearings/$videoId/$topicIndex': typeof HearingsVideoIdTopicIndexRoute
   '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
+  '/hearings/$videoId/': typeof HearingsVideoIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -232,6 +246,7 @@ export interface FileRoutesByTo {
   '/leaderboard': typeof LeaderboardRoute
   '/learn': typeof LearnRoute
   '/methodology': typeof MethodologyRoute
+  '/nep': typeof NepRoute
   '/redflags': typeof RedflagsRoute
   '/senate': typeof SenateRoute
   '/sources': typeof SourcesRoute
@@ -244,6 +259,7 @@ export interface FileRoutesByTo {
   '/letter': typeof LetterIndexRoute
   '/hearings/$videoId/$topicIndex': typeof HearingsVideoIdTopicIndexRoute
   '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
+  '/hearings/$videoId': typeof HearingsVideoIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -264,6 +280,7 @@ export interface FileRoutesById {
   '/learn': typeof LearnRoute
   '/letter': typeof LetterRouteWithChildren
   '/methodology': typeof MethodologyRoute
+  '/nep': typeof NepRoute
   '/redflags': typeof RedflagsRoute
   '/senate': typeof SenateRoute
   '/sources': typeof SourcesRoute
@@ -276,6 +293,7 @@ export interface FileRoutesById {
   '/letter/': typeof LetterIndexRoute
   '/hearings/$videoId/$topicIndex': typeof HearingsVideoIdTopicIndexRoute
   '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
+  '/hearings/$videoId/': typeof HearingsVideoIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -297,6 +315,7 @@ export interface FileRouteTypes {
     | '/learn'
     | '/letter'
     | '/methodology'
+    | '/nep'
     | '/redflags'
     | '/senate'
     | '/sources'
@@ -309,6 +328,7 @@ export interface FileRouteTypes {
     | '/letter/'
     | '/hearings/$videoId/$topicIndex'
     | '/projects/$dataset/$id'
+    | '/hearings/$videoId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -325,6 +345,7 @@ export interface FileRouteTypes {
     | '/leaderboard'
     | '/learn'
     | '/methodology'
+    | '/nep'
     | '/redflags'
     | '/senate'
     | '/sources'
@@ -337,6 +358,7 @@ export interface FileRouteTypes {
     | '/letter'
     | '/hearings/$videoId/$topicIndex'
     | '/projects/$dataset/$id'
+    | '/hearings/$videoId'
   id:
     | '__root__'
     | '/'
@@ -356,6 +378,7 @@ export interface FileRouteTypes {
     | '/learn'
     | '/letter'
     | '/methodology'
+    | '/nep'
     | '/redflags'
     | '/senate'
     | '/sources'
@@ -368,6 +391,7 @@ export interface FileRouteTypes {
     | '/letter/'
     | '/hearings/$videoId/$topicIndex'
     | '/projects/$dataset/$id'
+    | '/hearings/$videoId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -388,6 +412,7 @@ export interface RootRouteChildren {
   LearnRoute: typeof LearnRoute
   LetterRoute: typeof LetterRouteWithChildren
   MethodologyRoute: typeof MethodologyRoute
+  NepRoute: typeof NepRoute
   RedflagsRoute: typeof RedflagsRoute
   SenateRoute: typeof SenateRoute
   SourcesRoute: typeof SourcesRoute
@@ -516,6 +541,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MethodologyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nep': {
+      id: '/nep'
+      path: '/nep'
+      fullPath: '/nep'
+      preLoaderRoute: typeof NepRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/redflags': {
       id: '/redflags'
       path: '/redflags'
@@ -586,6 +618,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LetterSlugRouteImport
       parentRoute: typeof LetterRoute
     }
+    '/hearings/$videoId/': {
+      id: '/hearings/$videoId/'
+      path: '/$videoId'
+      fullPath: '/hearings/$videoId/'
+      preLoaderRoute: typeof HearingsVideoIdIndexRouteImport
+      parentRoute: typeof HearingsRoute
+    }
     '/hearings/$videoId/$topicIndex': {
       id: '/hearings/$videoId/$topicIndex'
       path: '/$videoId/$topicIndex'
@@ -616,11 +655,13 @@ const GaaRouteWithChildren = GaaRoute._addFileChildren(GaaRouteChildren)
 interface HearingsRouteChildren {
   HearingsIndexRoute: typeof HearingsIndexRoute
   HearingsVideoIdTopicIndexRoute: typeof HearingsVideoIdTopicIndexRoute
+  HearingsVideoIdIndexRoute: typeof HearingsVideoIdIndexRoute
 }
 
 const HearingsRouteChildren: HearingsRouteChildren = {
   HearingsIndexRoute: HearingsIndexRoute,
   HearingsVideoIdTopicIndexRoute: HearingsVideoIdTopicIndexRoute,
+  HearingsVideoIdIndexRoute: HearingsVideoIdIndexRoute,
 }
 
 const HearingsRouteWithChildren = HearingsRoute._addFileChildren(
@@ -672,6 +713,7 @@ const rootRouteChildren: RootRouteChildren = {
   LearnRoute: LearnRoute,
   LetterRoute: LetterRouteWithChildren,
   MethodologyRoute: MethodologyRoute,
+  NepRoute: NepRoute,
   RedflagsRoute: RedflagsRoute,
   SenateRoute: SenateRoute,
   SourcesRoute: SourcesRoute,
