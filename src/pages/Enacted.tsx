@@ -235,6 +235,22 @@ function Programs({ result, placeList }: { result: GaaResult; placeList: string 
             Download CSV{narrowed ? ` (${count(filtered.length)})` : ''}
           </button>
         </div>
+        <p className="filter-sums">
+          Themes:{' '}
+          {[
+            { label: 'Flood control', q: 'Flood' },
+            { label: 'Multi-purpose buildings', q: 'Multi-Purpose' },
+            { label: 'Roads and bridges', q: 'Road' },
+            { label: 'Schools', q: 'School' },
+          ].map((preset, i) => (
+            <span key={preset.q}>
+              {i > 0 ? ' · ' : ''}
+              <button type="button" className="link-button" onClick={() => setParam('q', preset.q)}>
+                {preset.label}
+              </button>
+            </span>
+          ))}
+        </p>
         <div className="toolbar">
           <label className="field field-grow">
             <span className="label">Search</span>
