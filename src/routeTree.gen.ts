@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as DistrictsRouteImport } from './routes/districts'
 import { Route as GaaRouteImport } from './routes/gaa'
+import { Route as HearingsRouteImport } from './routes/hearings'
 import { Route as ProjectsDatasetIdRouteImport } from './routes/projects/$dataset/$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const GaaRoute = GaaRouteImport.update({
   path: '/gaa',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HearingsRoute = HearingsRouteImport.update({
+  id: '/hearings',
+  path: '/hearings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsDatasetIdRoute = ProjectsDatasetIdRouteImport.update({
   id: '/projects/$dataset/$id',
   path: '/projects/$dataset/$id',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/districts': typeof DistrictsRoute
   '/gaa': typeof GaaRoute
+  '/hearings': typeof HearingsRoute
   '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/districts': typeof DistrictsRoute
   '/gaa': typeof GaaRoute
+  '/hearings': typeof HearingsRoute
   '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
 }
 export interface FileRoutesById {
@@ -61,19 +69,33 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/districts': typeof DistrictsRoute
   '/gaa': typeof GaaRoute
+  '/hearings': typeof HearingsRoute
   '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/districts' | '/gaa' | '/projects/$dataset/$id'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/districts'
+    | '/gaa'
+    | '/hearings'
+    | '/projects/$dataset/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/districts' | '/gaa' | '/projects/$dataset/$id'
+  to:
+    | '/'
+    | '/about'
+    | '/districts'
+    | '/gaa'
+    | '/hearings'
+    | '/projects/$dataset/$id'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/districts'
     | '/gaa'
+    | '/hearings'
     | '/projects/$dataset/$id'
   fileRoutesById: FileRoutesById
 }
@@ -82,6 +104,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   DistrictsRoute: typeof DistrictsRoute
   GaaRoute: typeof GaaRoute
+  HearingsRoute: typeof HearingsRoute
   ProjectsDatasetIdRoute: typeof ProjectsDatasetIdRoute
 }
 
@@ -115,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GaaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hearings': {
+      id: '/hearings'
+      path: '/hearings'
+      fullPath: '/hearings'
+      preLoaderRoute: typeof HearingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/$dataset/$id': {
       id: '/projects/$dataset/$id'
       path: '/projects/$dataset/$id'
@@ -130,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   DistrictsRoute: DistrictsRoute,
   GaaRoute: GaaRoute,
+  HearingsRoute: HearingsRoute,
   ProjectsDatasetIdRoute: ProjectsDatasetIdRoute,
 }
 export const routeTree = rootRouteImport

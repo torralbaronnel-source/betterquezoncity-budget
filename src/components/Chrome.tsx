@@ -12,6 +12,7 @@ const NAV = [
   { to: '/', hash: '', label: '2027 projects' },
   { to: '/', hash: '#offices', label: 'Offices and districts' },
   { to: '/gaa', hash: '', label: 'Budgets 2020–2026' },
+  { to: '/hearings', hash: '', label: 'Hearings' },
   { to: '/about', hash: '', label: 'About the data' },
 ] as const;
 
