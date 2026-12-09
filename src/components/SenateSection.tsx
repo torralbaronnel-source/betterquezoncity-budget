@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { phpDelta, phpFull } from '../lib/format';
+import { php, phpDelta, phpFull } from '../lib/format';
 import {
   SENATE,
   SENATE_STATUS_LABELS,
@@ -72,18 +72,18 @@ export default function SenateSection() {
                 <th scope="row">{office}</th>
                 <td className="num">{v.n.toLocaleString('en-US')}</td>
                 <td className="num">{v.changed.toLocaleString('en-US')}</td>
-                <td className="num r">{phpFull(v.nep)}</td>
-                <td className="num r">{phpFull(v.house)}</td>
-                <td className="num r strong">{phpFull(v.senate)}</td>
+                <td className="num r" title={phpFull(v.nep)}>{php(v.nep)}</td>
+                <td className="num r" title={phpFull(v.house)}>{php(v.house)}</td>
+                <td className="num r strong" title={phpFull(v.senate)}>{php(v.senate)}</td>
               </tr>
             ))}
             <tr className="amounts-total">
               <th scope="row">Quezon City scope, total</th>
               <td className="num">{totals.n.toLocaleString('en-US')}</td>
               <td className="num">{totals.changed.toLocaleString('en-US')}</td>
-              <td className="num r">{phpFull(totals.nep)}</td>
-              <td className="num r">{phpFull(totals.house)}</td>
-              <td className="num r strong">{phpFull(totals.senate)}</td>
+              <td className="num r" title={phpFull(totals.nep)}>{php(totals.nep)}</td>
+              <td className="num r" title={phpFull(totals.house)}>{php(totals.house)}</td>
+              <td className="num r strong" title={phpFull(totals.senate)}>{php(totals.senate)}</td>
             </tr>
           </tbody>
         </table>
@@ -100,7 +100,7 @@ export default function SenateSection() {
                     {r.title || r.hb_title}
                   </Link>{' '}
                   — {SENATE_STATUS_LABELS[r.status] ?? r.status}: {phpDelta(r.change_php)} vs the
-                  House bill (Senate {phpFull(r.senate_php)})
+                  House bill (Senate {php(r.senate_php)})
                 </li>
               );
             })}
