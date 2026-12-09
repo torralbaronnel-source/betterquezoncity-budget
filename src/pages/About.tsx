@@ -125,6 +125,7 @@ function AboutView({ scope, overview }: { scope: ScopeResult; overview: Overview
               </div>
             ))}
           </dl>
+          <p className="fine">Searchable, with the full list: <Link to="/glossary">Glossary</Link>.</p>
         </div>
       </section>
 

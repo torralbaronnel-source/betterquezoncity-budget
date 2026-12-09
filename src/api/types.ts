@@ -296,3 +296,51 @@ export interface GaaProgram {
   ids_count: number;
   years: GaaYears;
 }
+
+// ---------------------------------------------------------------------------
+// Catalogue endpoints: documents, reconciliation, datasets, OpenAPI
+// ---------------------------------------------------------------------------
+
+/** One published source document behind the 2027 comparison (/hgab/2027/documents). */
+export interface BudgetDocument {
+  key: string;
+  title: string;
+  stage: string;
+  stage_label?: string;
+  reading: number | null;
+  volume: string | null;
+  pages?: { from: number; to: number } | null;
+  sha256?: string | null;
+  bytes?: number | null;
+  pdf_url?: string | null;
+  source_url: string | null;
+  source_name?: string | null;
+  notes?: string | null;
+  used_by?: string[] | null;
+}
+
+/** One check of the portal's copy against a published total (/hgab/2027/reconciliation). */
+export interface ReconciliationCheck {
+  dataset: string;
+  check: string;
+  ours_php: number | null;
+  theirs_php: number | null;
+  diff_php: number | null;
+  status: 'exact' | 'explained' | 'mismatch' | 'info' | string;
+  status_label: string;
+  note: string | null;
+}
+
+/** The /datasets catalogue: DatasetInfo plus national totals and counts. */
+export interface DatasetCatalogue extends DatasetInfo {
+  dept_id?: string;
+  totals?: { nep_php: number | null; hgab3_php: number | null; [key: string]: unknown };
+  counts?: { nep?: number; hgab3?: number; [key: string]: unknown };
+  links?: Record<string, string>;
+}
+
+/** The API's own OpenAPI spec, trimmed to what the Docs page lists. */
+export interface OpenApiSpec {
+  info: { title?: string; version?: string; [key: string]: unknown };
+  paths: Record<string, Record<string, { summary?: string; operationId?: string; tags?: string[] }>>;
+}

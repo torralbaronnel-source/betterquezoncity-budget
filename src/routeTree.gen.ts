@@ -11,11 +11,17 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as DistrictsRouteImport } from './routes/districts'
+import { Route as DocsRouteImport } from './routes/docs'
 import { Route as GaaRouteImport } from './routes/gaa'
+import { Route as GlossaryRouteImport } from './routes/glossary'
 import { Route as HearingsRouteImport } from './routes/hearings'
+import { Route as LearnRouteImport } from './routes/learn'
 import { Route as LetterRouteImport } from './routes/letter'
+import { Route as MethodologyRouteImport } from './routes/methodology'
 import { Route as SenateRouteImport } from './routes/senate'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as HearingsIndexRouteImport } from './routes/hearings/index'
 import { Route as LetterIndexRouteImport } from './routes/letter/index'
 import { Route as LetterSlugRouteImport } from './routes/letter/$slug'
@@ -32,9 +38,19 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DisclaimerRoute = DisclaimerRouteImport.update({
+  id: '/disclaimer',
+  path: '/disclaimer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DistrictsRoute = DistrictsRouteImport.update({
   id: '/districts',
   path: '/districts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsRoute = DocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GaaRoute = GaaRouteImport.update({
@@ -42,9 +58,19 @@ const GaaRoute = GaaRouteImport.update({
   path: '/gaa',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GlossaryRoute = GlossaryRouteImport.update({
+  id: '/glossary',
+  path: '/glossary',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HearingsRoute = HearingsRouteImport.update({
   id: '/hearings',
   path: '/hearings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnRoute = LearnRouteImport.update({
+  id: '/learn',
+  path: '/learn',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LetterRoute = LetterRouteImport.update({
@@ -52,9 +78,19 @@ const LetterRoute = LetterRouteImport.update({
   path: '/letter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MethodologyRoute = MethodologyRouteImport.update({
+  id: '/methodology',
+  path: '/methodology',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SenateRoute = SenateRouteImport.update({
   id: '/senate',
   path: '/senate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HearingsIndexRoute = HearingsIndexRouteImport.update({
@@ -87,11 +123,17 @@ const ProjectsDatasetIdRoute = ProjectsDatasetIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/disclaimer': typeof DisclaimerRoute
   '/districts': typeof DistrictsRoute
+  '/docs': typeof DocsRoute
   '/gaa': typeof GaaRoute
+  '/glossary': typeof GlossaryRoute
   '/hearings': typeof HearingsRouteWithChildren
+  '/learn': typeof LearnRoute
   '/letter': typeof LetterRouteWithChildren
+  '/methodology': typeof MethodologyRoute
   '/senate': typeof SenateRoute
+  '/terms': typeof TermsRoute
   '/letter/$slug': typeof LetterSlugRoute
   '/hearings/': typeof HearingsIndexRoute
   '/letter/': typeof LetterIndexRoute
@@ -101,9 +143,15 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/disclaimer': typeof DisclaimerRoute
   '/districts': typeof DistrictsRoute
+  '/docs': typeof DocsRoute
   '/gaa': typeof GaaRoute
+  '/glossary': typeof GlossaryRoute
+  '/learn': typeof LearnRoute
+  '/methodology': typeof MethodologyRoute
   '/senate': typeof SenateRoute
+  '/terms': typeof TermsRoute
   '/letter/$slug': typeof LetterSlugRoute
   '/hearings': typeof HearingsIndexRoute
   '/letter': typeof LetterIndexRoute
@@ -114,11 +162,17 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/disclaimer': typeof DisclaimerRoute
   '/districts': typeof DistrictsRoute
+  '/docs': typeof DocsRoute
   '/gaa': typeof GaaRoute
+  '/glossary': typeof GlossaryRoute
   '/hearings': typeof HearingsRouteWithChildren
+  '/learn': typeof LearnRoute
   '/letter': typeof LetterRouteWithChildren
+  '/methodology': typeof MethodologyRoute
   '/senate': typeof SenateRoute
+  '/terms': typeof TermsRoute
   '/letter/$slug': typeof LetterSlugRoute
   '/hearings/': typeof HearingsIndexRoute
   '/letter/': typeof LetterIndexRoute
@@ -130,11 +184,17 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/disclaimer'
     | '/districts'
+    | '/docs'
     | '/gaa'
+    | '/glossary'
     | '/hearings'
+    | '/learn'
     | '/letter'
+    | '/methodology'
     | '/senate'
+    | '/terms'
     | '/letter/$slug'
     | '/hearings/'
     | '/letter/'
@@ -144,9 +204,15 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/disclaimer'
     | '/districts'
+    | '/docs'
     | '/gaa'
+    | '/glossary'
+    | '/learn'
+    | '/methodology'
     | '/senate'
+    | '/terms'
     | '/letter/$slug'
     | '/hearings'
     | '/letter'
@@ -156,11 +222,17 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/disclaimer'
     | '/districts'
+    | '/docs'
     | '/gaa'
+    | '/glossary'
     | '/hearings'
+    | '/learn'
     | '/letter'
+    | '/methodology'
     | '/senate'
+    | '/terms'
     | '/letter/$slug'
     | '/hearings/'
     | '/letter/'
@@ -171,11 +243,17 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  DisclaimerRoute: typeof DisclaimerRoute
   DistrictsRoute: typeof DistrictsRoute
+  DocsRoute: typeof DocsRoute
   GaaRoute: typeof GaaRoute
+  GlossaryRoute: typeof GlossaryRoute
   HearingsRoute: typeof HearingsRouteWithChildren
+  LearnRoute: typeof LearnRoute
   LetterRoute: typeof LetterRouteWithChildren
+  MethodologyRoute: typeof MethodologyRoute
   SenateRoute: typeof SenateRoute
+  TermsRoute: typeof TermsRoute
   ProjectsDatasetIdRoute: typeof ProjectsDatasetIdRoute
 }
 
@@ -195,11 +273,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/disclaimer': {
+      id: '/disclaimer'
+      path: '/disclaimer'
+      fullPath: '/disclaimer'
+      preLoaderRoute: typeof DisclaimerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/districts': {
       id: '/districts'
       path: '/districts'
       fullPath: '/districts'
       preLoaderRoute: typeof DistrictsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs': {
+      id: '/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof DocsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gaa': {
@@ -209,11 +301,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GaaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/glossary': {
+      id: '/glossary'
+      path: '/glossary'
+      fullPath: '/glossary'
+      preLoaderRoute: typeof GlossaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hearings': {
       id: '/hearings'
       path: '/hearings'
       fullPath: '/hearings'
       preLoaderRoute: typeof HearingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn': {
+      id: '/learn'
+      path: '/learn'
+      fullPath: '/learn'
+      preLoaderRoute: typeof LearnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/letter': {
@@ -223,11 +329,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LetterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/methodology': {
+      id: '/methodology'
+      path: '/methodology'
+      fullPath: '/methodology'
+      preLoaderRoute: typeof MethodologyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/senate': {
       id: '/senate'
       path: '/senate'
       fullPath: '/senate'
       preLoaderRoute: typeof SenateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hearings/': {
@@ -298,11 +418,17 @@ const LetterRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  DisclaimerRoute: DisclaimerRoute,
   DistrictsRoute: DistrictsRoute,
+  DocsRoute: DocsRoute,
   GaaRoute: GaaRoute,
+  GlossaryRoute: GlossaryRoute,
   HearingsRoute: HearingsRouteWithChildren,
+  LearnRoute: LearnRoute,
   LetterRoute: LetterRouteWithChildren,
+  MethodologyRoute: MethodologyRoute,
   SenateRoute: SenateRoute,
+  TermsRoute: TermsRoute,
   ProjectsDatasetIdRoute: ProjectsDatasetIdRoute,
 }
 export const routeTree = rootRouteImport

@@ -61,3 +61,31 @@ export const projectQueryOptions = (dataset: DatasetKey, id: string) =>
     queryKey: [...rootKey(), "project", dataset, id],
     queryFn: () => budgetClient.project(dataset, id),
   });
+
+export const documentsQueryOptions = () =>
+  queryOptions({
+    ...queryDefaults,
+    queryKey: [...rootKey(), "documents"],
+    queryFn: () => budgetClient.json<import("../api/types").Envelope<import("../api/types").BudgetDocument[]>>("/documents"),
+  });
+
+export const reconciliationQueryOptions = () =>
+  queryOptions({
+    ...queryDefaults,
+    queryKey: [...rootKey(), "reconciliation"],
+    queryFn: () => budgetClient.json<import("../api/types").Envelope<import("../api/types").ReconciliationCheck[]>>("/reconciliation"),
+  });
+
+export const datasetsQueryOptions = () =>
+  queryOptions({
+    ...queryDefaults,
+    queryKey: [...rootKey(), "datasets"],
+    queryFn: () => budgetClient.json<import("../api/types").Envelope<import("../api/types").DatasetCatalogue[]>>("/datasets"),
+  });
+
+export const openApiQueryOptions = () =>
+  queryOptions({
+    ...queryDefaults,
+    queryKey: [...rootKey(), "openapi"],
+    queryFn: () => budgetClient.json<import("../api/types").OpenApiSpec>("/api/v1/openapi.json"),
+  });
