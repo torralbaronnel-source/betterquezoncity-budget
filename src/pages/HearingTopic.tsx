@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { External } from '../components/Bits';
@@ -17,6 +17,13 @@ export default function HearingTopic() {
   const [transcript, setTranscript] = useState<TranscriptSegment[] | null>(null);
   const [transcriptLoading, setTranscriptLoading] = useState(false);
   const [transcriptError, setTranscriptError] = useState<string | null>(null);
+
+  // A different topic starts with no transcript loaded.
+  useEffect(() => {
+    setTranscript(null);
+    setTranscriptLoading(false);
+    setTranscriptError(null);
+  }, [videoId, index]);
 
   const query = useQuery({
     queryKey: ['hearing-topic', videoId, index],

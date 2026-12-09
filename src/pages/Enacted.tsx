@@ -32,7 +32,14 @@ export default function Enacted() {
   // #office-… links from the main page land on the office once it has rendered.
   const { hash } = useLocation();
   useEffect(() => {
-    if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' });
+    if (!hash) return;
+    let id = hash.slice(1);
+    try {
+      id = decodeURIComponent(id);
+    } catch {
+      /* malformed percent-encoding: fall back to the raw fragment */
+    }
+    document.getElementById(id)?.scrollIntoView({ block: 'start' });
   }, [hash, districts.status]);
 
   const placeList = places.map((p) => p.label).join(', ');
@@ -177,6 +184,21 @@ function Programs({ result, placeList }: { result: GaaResult; placeList: string 
     setShown(PAGE);
   };
 
+  // Draft search box: local typing state, URL commits after a pause.
+  const [draftQ, setDraftQ] = useState(q);
+  useEffect(() => {
+    if (draftQ !== q) setDraftQ(q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+  useEffect(() => {
+    if (draftQ === q) return;
+    const t = setTimeout(() => {
+      void navigate({ to: '.', search: { ...params, q: draftQ || undefined }, replace: true });
+    }, 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftQ]);
+
   const departments = useMemo(() => {
     const n = new Map<string, { label: string; rows: number }>();
     for (const r of all) {
@@ -254,7 +276,7 @@ function Programs({ result, placeList }: { result: GaaResult; placeList: string 
         <div className="toolbar">
           <label className="field field-grow">
             <span className="label">Search</span>
-            <input type="search" value={q} placeholder="Road, school, barangay, agency…" onChange={(e) => setParam('q', e.target.value)} />
+            <input type="search" value={draftQ} placeholder="Road, school, barangay, agency…" onChange={(e) => setDraftQ(e.target.value)} />
           </label>
           <label className="field">
             <span className="label">Department</span>
@@ -298,6 +320,11 @@ function Programs({ result, placeList }: { result: GaaResult; placeList: string 
         )}
         {result.queries.some((x) => x.truncated) && (
           <p className="fine">Some searches matched more programs than this page loads; see About the data.</p>
+        )}
+        {result.failed > 0 && (
+          <p className="fine">
+            {count(result.failed)} department {result.failed === 1 ? 'search' : 'searches'} failed to load this time; the rest of the budgets still show. Try again later.
+          </p>
         )}
       </section>
     </>

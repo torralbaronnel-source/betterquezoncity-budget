@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { DATASET_KEYS, type DatasetKey } from "../../../config";
 import { projectQueryOptions } from "../../../lib/queries";
@@ -8,11 +8,18 @@ const fallbackTitle = "Project Details · Quezon City Budget";
 const fallbackDescription = "Check a Quezon City budget project’s NEP and House bill amounts, change, status, source-document pages and public API record.";
 
 export const Route = createFileRoute("/projects/$dataset/$id")({
-  loader: ({ context, params }) => {
+  loader: async ({ context, params }) => {
     if (!(DATASET_KEYS as readonly string[]).includes(params.dataset)) return null;
-    return context.queryClient.ensureQueryData(
-      projectQueryOptions(params.dataset as DatasetKey, params.id),
-    );
+    try {
+      return await context.queryClient.ensureQueryData(
+        projectQueryOptions(params.dataset as DatasetKey, params.id),
+      );
+    } catch (err) {
+      // A deterministic 404 is a page that does not exist, not a connection
+      // problem: route it to the not-found page instead of a retry loop.
+      if ((err as { status?: number })?.status === 404) throw notFound();
+      throw err;
+    }
   },
   head: ({ loaderData }) => {
     const title = loaderData ? `${loaderData.data.title} · Quezon City Budget` : fallbackTitle;

@@ -124,7 +124,7 @@ export default function InfrastructurePage() {
                         <p>{info?.summary}</p>
                         {cell && (
                           <p className="small">
-                            NEP {php(cell.nep_php)} · House bill <strong>{php(cell.house_php)}</strong> (title={phpFull(cell.house_php)}) — compared, never added.
+                            NEP {php(cell.nep_php)} · House bill <strong title={phpFull(cell.house_php)}>{php(cell.house_php)}</strong> — compared, never added.
                           </p>
                         )}
                       </article>

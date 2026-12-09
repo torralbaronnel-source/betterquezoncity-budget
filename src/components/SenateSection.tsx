@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { php, phpDelta, phpFull } from '../lib/format';
 import {
   SENATE_STATUS_LABELS,
+  senateProjectTarget,
   senateRows,
   senateSnapshotDate,
 } from '../lib/senate';
@@ -93,12 +94,16 @@ export default function SenateSection() {
           <h3 className="sub-h">Biggest Senate changes in Quezon City lines</h3>
           <ul className="flags">
             {topChanges.map((r) => {
-              const targetId = r.house_id ?? r.id;
+              const target = senateProjectTarget(r);
               return (
                 <li key={`${r.dataset}:${r.id}`}>
-                  <Link to={`/projects/${r.dataset}/${encodeURIComponent(targetId)}`}>
-                    {r.title || r.hb_title}
-                  </Link>{' '}
+                  {target ? (
+                    <Link to="/projects/$dataset/$id" params={{ dataset: target.dataset, id: target.id }}>
+                      {r.title || r.hb_title}
+                    </Link>
+                  ) : (
+                    r.title || r.hb_title
+                  )}{' '}
                   — {SENATE_STATUS_LABELS[r.status] ?? r.status}: {phpDelta(r.change_php)} vs the
                   House bill (Senate {php(r.senate_php)})
                 </li>

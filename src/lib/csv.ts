@@ -26,7 +26,9 @@ const COLUMNS: [string, (p: ScopedProject) => string | number | null][] = [
 
 function cell(v: string | number | null): string {
   if (v == null) return '';
-  const s = String(v);
+  let s = String(v);
+  // Defuse spreadsheet formula injection in text cells (numbers stay numeric).
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

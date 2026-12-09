@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as BillsRouteImport } from './routes/bills'
 import { Route as CitizenReportsRouteImport } from './routes/citizen-reports'
 import { Route as ContractorsRouteImport } from './routes/contractors'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
@@ -49,6 +50,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BillsRoute = BillsRouteImport.update({
+  id: '/bills',
+  path: '/bills',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CitizenReportsRoute = CitizenReportsRouteImport.update({
@@ -201,6 +207,7 @@ const ProjectsDatasetIdRoute = ProjectsDatasetIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/bills': typeof BillsRoute
   '/citizen-reports': typeof CitizenReportsRoute
   '/contractors': typeof ContractorsRoute
   '/disclaimer': typeof DisclaimerRoute
@@ -234,6 +241,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/bills': typeof BillsRoute
   '/citizen-reports': typeof CitizenReportsRoute
   '/contractors': typeof ContractorsRoute
   '/disclaimer': typeof DisclaimerRoute
@@ -265,6 +273,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/bills': typeof BillsRoute
   '/citizen-reports': typeof CitizenReportsRoute
   '/contractors': typeof ContractorsRoute
   '/disclaimer': typeof DisclaimerRoute
@@ -300,6 +309,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/bills'
     | '/citizen-reports'
     | '/contractors'
     | '/disclaimer'
@@ -333,6 +343,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/bills'
     | '/citizen-reports'
     | '/contractors'
     | '/disclaimer'
@@ -363,6 +374,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/bills'
     | '/citizen-reports'
     | '/contractors'
     | '/disclaimer'
@@ -397,6 +409,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  BillsRoute: typeof BillsRoute
   CitizenReportsRoute: typeof CitizenReportsRoute
   ContractorsRoute: typeof ContractorsRoute
   DisclaimerRoute: typeof DisclaimerRoute
@@ -434,6 +447,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bills': {
+      id: '/bills'
+      path: '/bills'
+      fullPath: '/bills'
+      preLoaderRoute: typeof BillsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/citizen-reports': {
@@ -698,6 +718,7 @@ const LetterRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  BillsRoute: BillsRoute,
   CitizenReportsRoute: CitizenReportsRoute,
   ContractorsRoute: ContractorsRoute,
   DisclaimerRoute: DisclaimerRoute,

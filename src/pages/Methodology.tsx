@@ -5,7 +5,7 @@
  * the framing text is this portal's.
  */
 import { Link } from '@tanstack/react-router';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { BRIDGE_GROUPS, type Overview } from '../api/types';
 import { Await, Disclaimers, External } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
@@ -30,8 +30,12 @@ export default function Methodology() {
 }
 
 function MethodologyView({ scope, overview }: { scope: ScopeResult; overview: Overview }) {
-  const documents = useSuspenseQuery(documentsQueryOptions()).data.data;
-  const checks = useSuspenseQuery(reconciliationQueryOptions()).data.data;
+  // Secondary catalogues load locally: a failure here degrades its own
+  // section with a retry, never the whole page.
+  const docsQuery = useQuery(documentsQueryOptions());
+  const reconQuery = useQuery(reconciliationQueryOptions());
+  const documents = docsQuery.data?.data ?? [];
+  const checks = reconQuery.data?.data ?? [];
   const summary = summarise(scope.projects);
   const groups = overview.datasets[0]?.bridge.groups;
   const meta = scope.meta;
@@ -127,6 +131,19 @@ function MethodologyView({ scope, overview }: { scope: ScopeResult; overview: Ov
           The published PDFs behind the comparison, as the API catalogues them. Page numbers on this portal are positions
           in these files.
         </p>
+        {docsQuery.isPending && (
+          <p className="state" role="status">
+            <span className="spinner" aria-hidden="true" /> Loading the document catalogue…
+          </p>
+        )}
+        {docsQuery.isError && (
+          <p className="state state-error" role="alert">
+            Could not load the document catalogue.{' '}
+            <button type="button" className="button" onClick={() => void docsQuery.refetch()}>
+              Try again
+            </button>
+          </p>
+        )}
         <ul className="docs">
           {documents.map((d) => (
             <li key={d.key}>
@@ -152,11 +169,24 @@ function MethodologyView({ scope, overview }: { scope: ScopeResult; overview: Ov
       <section className="section" aria-labelledby="m-checks-h">
         <h2 id="m-checks-h" className="section-h">Checks against the published totals</h2>
         <p className="section-lede">
-          The API re-adds its own copy of each document and compares the totals with the figures the documents publish:{' '}
-          {[...byStatus.entries()].map(([label, n]) => `${count(n)} ${label.toLowerCase()}`).join(', ')} of{' '}
-          {count(checks)} checks (all four programs, national figures — the Quezon City lines above are part of the DPWH
-          set).
+          The API re-adds its own copy of each document and compares the totals with the figures the documents publish
+          {reconQuery.isPending ? '…' : reconQuery.isError ? ' — the checks could not be loaded right now.' : (
+            <>
+              : {[...byStatus.entries()].map(([label, n]) => `${count(n)} ${label.toLowerCase()}`).join(', ')} of{' '}
+              {count(checks.length)} checks (all four programs, national figures — the Quezon City lines above are part of
+              the DPWH set).
+            </>
+          )}
         </p>
+        {reconQuery.isError && (
+          <p className="state state-error" role="alert">
+            Could not load the checks.{' '}
+            <button type="button" className="button" onClick={() => void reconQuery.refetch()}>
+              Try again
+            </button>
+          </p>
+        )}
+        {reconQuery.data && (
         <table className="amounts">
           <caption>DPWH checks: this portal's copy against the published figure</caption>
           <thead>
@@ -180,6 +210,7 @@ function MethodologyView({ scope, overview }: { scope: ScopeResult; overview: Ov
             ))}
           </tbody>
         </table>
+        )}
         <p className="fine">A difference marked “explained” is accounted for in the API’s note for that check; the note travels with the record.</p>
       </section>
 

@@ -55,7 +55,11 @@ const ROOT = '/api/v1/hgab/2027';
 
 export function createClient(base: string): Client {
   const host = base.replace(/\/+$/, '');
-  const cache = new Map<string, Promise<unknown>>();
+  // Browser memo with a TTL matching the React Query staleTime: identical
+  // requests inside the window share one fetch; after it they really refetch
+  // (so Retry/invalidate are not no-ops against a stale upstream snapshot).
+  const cache = new Map<string, { promise: Promise<unknown>; ts: number }>();
+  const CACHE_TTL_MS = 5 * 60 * 1000;
 
   const href = (path: string, params: Params = {}) => {
     const url = new URL(path.startsWith('/api/') ? path : ROOT + path, host + '/');
@@ -70,15 +74,20 @@ export function createClient(base: string): Client {
     // Server requests share this module, but their promises must remain local
     // to the request that created them. Browser requests can reuse the cache.
     const canCache = typeof window !== 'undefined';
-    let hit = canCache ? (cache.get(url) as Promise<T> | undefined) : undefined;
+    let hit = canCache ? cache.get(url) : undefined;
+    if (hit && Date.now() - hit.ts > CACHE_TTL_MS) {
+      cache.delete(url);
+      hit = undefined;
+    }
     if (!hit) {
-      hit = (async () => {
+      const promise = (async () => {
         const res = await fetch(url, { headers: { accept: 'application/json' } });
         if (!res.ok) {
           let message = `${res.status} ${res.statusText}`;
           try {
-            const body = (await res.json()) as { error?: { message?: string } };
-            if (body?.error?.message) message = body.error.message;
+            const body = (await res.json()) as { message?: string; error?: { message?: string } | string };
+            if (body?.message) message = body.message;
+            else if (body?.error && typeof body.error === 'object' && body.error.message) message = body.error.message;
           } catch {
             /* not JSON */
           }
@@ -87,12 +96,18 @@ export function createClient(base: string): Client {
         return (await res.json()) as T;
       })();
       if (canCache) {
+        const entry = { promise: promise as Promise<unknown>, ts: Date.now() };
         // A failed request must not stick: drop it so a retry fetches again.
-        hit.catch(() => cache.delete(url));
-        cache.set(url, hit);
+        entry.promise.catch(() => {
+          if (cache.get(url) === entry) cache.delete(url);
+        });
+        cache.set(url, entry);
+        hit = entry;
+      } else {
+        return promise;
       }
     }
-    return hit;
+    return hit.promise as Promise<T>;
   }
 
   const get = <T,>(path: string, params: Params = {}) => json<Envelope<T>>(path, params);
@@ -102,10 +117,15 @@ export function createClient(base: string): Client {
     const first = await json<GaaEnvelope<GaaProgram[]>>(path, { q, limit: GAA_PAGE_SIZE });
     const rows = [...first.data];
     let cursor = first.next_cursor;
-    // The cursor chains pages, so they are fetched one after another.
+    const seenCursors = new Set<string>();
+    // The cursor chains pages, so they are fetched one after another. Guard
+    // against a stuck/repeating cursor or an empty page with a live cursor.
     while (cursor && rows.length < MAX_GAA_PROGRAMS) {
+      if (seenCursors.has(cursor)) break;
+      seenCursors.add(cursor);
       const page = await json<GaaEnvelope<GaaProgram[]>>(path, { q, limit: GAA_PAGE_SIZE, cursor });
-      rows.push(...page.data);
+      if (!page.data.length) break;
+      rows.push(...page.data.slice(0, MAX_GAA_PROGRAMS - rows.length));
       cursor = page.next_cursor;
     }
     return { first, rows, truncated: Boolean(cursor) };

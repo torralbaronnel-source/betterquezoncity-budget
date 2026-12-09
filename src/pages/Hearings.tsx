@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { External } from '../components/Bits';
@@ -24,11 +24,15 @@ export default function Hearings() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  // Guards loadMore appends against resolving into a newer search's list.
+  const generationRef = useRef(0);
 
   useEffect(() => {
+    generationRef.current += 1;
     setExtra([]);
     setDone(false);
     setMoreError(null);
+    setLoadingMore(false);
   }, [appliedQ, status]);
 
   const query = useQuery({
@@ -47,6 +51,7 @@ export default function Hearings() {
   };
 
   const loadMore = async () => {
+    const generation = generationRef.current;
     setLoadingMore(true);
     setMoreError(null);
     try {
@@ -55,12 +60,14 @@ export default function Hearings() {
         offset: PAGE_SIZE + extra.length,
         limit: PAGE_SIZE,
       });
+      if (generationRef.current !== generation) return;
       setExtra((prev) => [...prev, ...r.items]);
       if (r.items.length < PAGE_SIZE) setDone(true);
     } catch (err) {
+      if (generationRef.current !== generation) return;
       setMoreError(err instanceof Error ? err.message : 'Loading more matches failed.');
     } finally {
-      setLoadingMore(false);
+      if (generationRef.current === generation) setLoadingMore(false);
     }
   };
 

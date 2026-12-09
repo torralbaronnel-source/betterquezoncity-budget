@@ -15,7 +15,7 @@ import type { DistrictCard, DistrictOffice, Envelope } from '../api/types';
 import { BRIDGE_GROUPS } from '../api/types';
 import { count, php, phpDelta, plural } from '../lib/format';
 import { usePortal } from '../lib/portal-context';
-import { qcRepBillsQueryOptions } from '../lib/juris';
+import { bataswatchBillUrl, billRoleLabel, qcRepBillsQueryOptions } from '../lib/juris';
 import { letterSlug } from '../lib/letter';
 import type { QueryReport, ScopedProject } from '../lib/scope';
 import { Await, External } from './Bits';
@@ -228,22 +228,32 @@ function District({ row }: { row: DistrictRow }) {
         </p>
         <p className="odistrict-links small">
           {rep?.bills_url && <External href={rep.bills_url}>Bills</External>}
-          <Link to={`/letter/${letterSlug(row.id)}`}>Write a letter</Link>
+          <Link to="/letter/$slug" params={{ slug: letterSlug(row.id) }}>Write a letter</Link>
           {row.card && <External href={row.card.url}>District page</External>}
           {row.alsoServedBy.length > 0 && <span className="muted">also served by {row.alsoServedBy.join(', ')}</span>}
         </p>
         {bills && (
-          <p className="small">
-            Bills authored/co-authored (20th Congress, Juris.ph):{' '}
-            <strong>{bills.total}</strong>
-            {bills.latestNumber && (
-              <>
-                {' '}
-                · Latest {bills.latestNumber}
-                {bills.latestTitle ? ` — ${bills.latestTitle.slice(0, 80)}${bills.latestTitle.length > 80 ? '…' : ''}` : ''}
-              </>
+          <>
+            <p className="small">
+              Bills authored/co-authored (20th Congress, BatasWatch):{' '}
+              <strong>{bills.total}</strong>
+              {bills.position && <span className="muted"> · {bills.position}</span>}
+              {' · '}
+              <Link to="/bills" search={{ rep: row.label }}>All bills →</Link>
+            </p>
+            {bills.recent.length > 0 && (
+              <ul className="flags" style={{ marginTop: 4 }}>
+                {bills.recent.map((b) => (
+                  <li key={b.id} className="small">
+                    <External href={bataswatchBillUrl(b)}>{b.number}</External>{' '}
+                    {b.title.length > 90 ? `${b.title.slice(0, 90)}…` : b.title}
+                    {billRoleLabel(b.role) && <span className="muted"> · {billRoleLabel(b.role)}</span>}
+                    {b.filedAt && <span className="muted"> · filed {b.filedAt}</span>}
+                  </li>
+                ))}
+              </ul>
             )}
-          </p>
+          </>
         )}
       </div>
     </li>

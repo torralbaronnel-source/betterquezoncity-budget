@@ -43,6 +43,8 @@ export interface QueryReport {
   /** The API request, for anyone who wants to check the list. */
   api: string;
   officeLens?: OfficeLens;
+  /** The query itself failed; the portal shows the rest and says so. */
+  failed?: boolean;
 }
 
 export interface ScopeResult {
@@ -71,13 +73,15 @@ export async function resolveScope(client: Client, config: PortalConfig): Promis
         kind: 'place',
         label: p.label,
         dataset,
-        params: { q: p.q ?? p.label },
+        // An empty q would be dropped by the client and match everything.
+        params: { q: p.q && p.q.trim() ? p.q : p.label },
         ...(p.region ? { region: p.region } : {}),
       })),
     ),
   ];
 
-  const results = await Promise.all(jobs.map((j) => client.allProjects(j.dataset, j.params)));
+  // One failed query must not take down the portal: settle all, keep the rest.
+  const settled = await Promise.allSettled(jobs.map((j) => client.allProjects(j.dataset, j.params)));
 
   const byKey = new Map<string, ScopedProject>();
   const queries: QueryReport[] = [];
@@ -85,9 +89,24 @@ export async function resolveScope(client: Client, config: PortalConfig): Promis
   let meta: Meta | null = null;
 
   for (const [i, job] of jobs.entries()) {
-    const result = results[i];
-    if (!result) continue;
-    const { list, rows: fetched, truncated } = result;
+    const outcome = settled[i];
+    if (!outcome || outcome.status === 'rejected') {
+      queries.push({
+        kind: job.kind,
+        label: job.label,
+        dataset: job.dataset,
+        params: job.params,
+        ...(job.region ? { region: job.region } : {}),
+        total: 0,
+        kept: 0,
+        partial: [],
+        truncated: false,
+        api: client.href(`/datasets/${job.dataset}/projects`, job.params),
+        failed: true,
+      });
+      continue;
+    }
+    const { list, rows: fetched, truncated } = outcome.value;
     // The API's q also matches inside words; a place query leaves those rows out.
     const q = job.kind === 'place' ? String(job.params['q']) : null;
     const inside = (r: ProjectRow) => q != null && onlyInsideWords(q, r.title, r.program, r.pap, r.region, r.office);

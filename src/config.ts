@@ -101,17 +101,20 @@ export function defineConfig(config: PortalConfig): PortalConfig {
 /** Problems a fork should fix before deploying. Empty when the config is usable. */
 export function configProblems(config: PortalConfig): string[] {
   const problems: string[] = [];
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(config.id)) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(config.id ?? '')) {
     problems.push(`id "${config.id}" should be lowercase letters, digits and hyphens.`);
   }
-  if (!config.name.trim()) problems.push('name is empty.');
-  if (!config.operator?.name?.trim()) problems.push('operator.name is empty: say who runs this portal.');
-  const { offices = [], places = [], districts = [], exclude = [] } = config.scope;
+  if (!(config.name ?? '').trim()) problems.push('name is empty.');
+  if (!(config.operator?.name ?? '').trim()) problems.push('operator.name is empty: say who runs this portal.');
+  const { offices = [], places = [], districts = [], exclude = [] } = config.scope ?? {};
   if (!offices.length && !places.length) {
     problems.push('scope needs at least one office or place, or the portal has no projects.');
   }
   for (const p of places) {
-    if (!p.label.trim()) problems.push('a place has an empty label.');
+    if (!(p.label ?? '').trim()) problems.push('a place has an empty label.');
+    if (p.q !== undefined && !p.q.trim()) {
+      problems.push(`place "${p.label}": q is empty — an empty search matches everything; omit q to search by label.`);
+    }
     for (const d of p.datasets ?? []) {
       if (!DATASET_KEYS.includes(d)) problems.push(`place "${p.label}": unknown program "${d}".`);
     }
@@ -121,7 +124,7 @@ export function configProblems(config: PortalConfig): string[] {
   }
   for (const e of exclude) {
     if (!/^(dpwh|fmr|hfep|nia|gaa):.+/.test(e.key)) problems.push(`exclusion "${e.key}" should be "<program>:<id>" (2027) or "gaa:<family key>" (2020–2026).`);
-    if (!e.reason.trim()) problems.push(`exclusion "${e.key}" needs a reason; readers see it.`);
+    if (!(e.reason ?? '').trim()) problems.push(`exclusion "${e.key}" needs a reason; readers see it.`);
   }
   return problems;
 }

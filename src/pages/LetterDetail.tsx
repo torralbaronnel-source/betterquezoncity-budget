@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { downloadText } from '../lib/csv';
 import { Link, useParams } from '@tanstack/react-router';
 import type { DistrictCard } from '../api/types';
 import { Await, External } from '../components/Bits';
@@ -77,6 +78,19 @@ function LetterBody({
   portalUrl: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  // Deployment origin for annex links, set after mount so SSR matches first
+  // client render (no hydration mismatch in the paper preview).
+  const [origin, setOrigin] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  // A new district's letter starts with fresh copy feedback.
+  useEffect(() => {
+    setCopied(false);
+    setCopyFailed(false);
+  }, [slug]);
 
   const recipients: LetterInput['recipients'] = useMemo(() => {
     const cardById = new Map(cards.map((c) => [c.id, c]));
@@ -150,22 +164,19 @@ function LetterBody({
       adjusted,
       dropped,
       portalUrl: portalUrl || 'https://quezon-city-budget.lovable.app',
+      // Annex project links must land on this deployment, not the apex
+      // domain printed in the letter notes (which forwards /letter only).
+      // Origin is set after mount (see below) so SSR and first client render
+      // agree — reading window.location during render breaks hydration.
+      projectBaseUrl: origin,
       slug,
     };
     const doc = composeLetter(input);
     return { text: letterText(doc), html: letterHtml(doc), figures, officeNames: printedNames };
-  }, [card, cards, scope, portalUrl, recipients]);
+  }, [card, cards, scope, portalUrl, recipients, slug, origin]);
 
   const download = () => {
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = letterDownloadName(slug);
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadText(letterDownloadName(slug), text, 'text/plain;charset=utf-8');
   };
 
   const n = recipients.length;
@@ -212,15 +223,23 @@ function LetterBody({
               <button
                 type="button"
                 className="button button-quiet"
-                onClick={() => {
-                  void navigator.clipboard
-                    .writeText(text)
-                    .then(() => setCopied(true))
-                    .catch(() => setCopied(false));
+                onClick={async () => {
+                  try {
+                    if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+                    await navigator.clipboard.writeText(text);
+                    setCopied(true);
+                    setCopyFailed(false);
+                  } catch {
+                    setCopied(false);
+                    setCopyFailed(true);
+                  }
                 }}
               >
                 {copied ? 'Copied' : 'Copy text'}
               </button>
+              <span aria-live="polite">
+                {copyFailed && <span className="muted small">Copy failed — use the Text download instead.</span>}
+              </span>
             </p>
           </div>
 
@@ -254,7 +273,7 @@ function LetterBody({
         <div className="lt-paper" dangerouslySetInnerHTML={{ __html: html }} />
       </div>
 
-      <p className="fine">
+      <p className="fine lt-source-note">
         Source: NEP FY2027 and House Bill 10858 via the BetterGov.ph Budget API. Prepared with
         the Better Quezon City budget portal; sending the letter is yours to do. Official
         complaints and records requests also go through the House, the DPWH, and the Freedom of
