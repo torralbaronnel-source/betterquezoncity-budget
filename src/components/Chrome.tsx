@@ -114,6 +114,7 @@ export function Masthead() {
           <img src={BETTERGOV_LOGO} alt="BetterGov.ph" width="128" height="28" />
         </a>
       </div>
+    </header>
       <nav className="subnav" aria-label="Sections">
         <div className="page subnav-inner">
           {NAV.map((n) =>
@@ -140,7 +141,6 @@ export function Masthead() {
           )}
         </div>
       </nav>
-    </header>
     </>
   );
 }
