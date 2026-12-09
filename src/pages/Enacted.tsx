@@ -295,7 +295,7 @@ function ProgramRow({ r, year, many }: { r: GaaRow; year: number | null; many: b
         <span className="gname">{r.name}</span>
         <span className="project-meta">
           <span className="label">{departmentShort(r.department)}</span>
-          <External href={`https://budget.bettergov.ph/d/${r.department_id}`}>department</External>
+          <External href="https://betterquezoncity.org/budget">department</External>
           {many && r.reasons.map((p) => <span key={p} className="tag tag-place">names {p}</span>)}
         </span>
       </span>

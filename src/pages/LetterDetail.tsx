@@ -259,7 +259,7 @@ function LetterBody({
         the Better Quezon City budget portal; sending the letter is yours to do. Official
         complaints and records requests also go through the House, the DPWH, and the Freedom of
         Information portal.{' '}
-        <External href={card.url}>This district on budget.bettergov.ph</External>
+        <External href="https://betterquezoncity.org/government">This district on Better Quezon City</External>
       </p>
     </>
   );

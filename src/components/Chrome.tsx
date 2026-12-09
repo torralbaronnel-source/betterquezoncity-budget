@@ -18,7 +18,7 @@ const NAV = [
 ] as const;
 
 export function Masthead() {
-  const { config, client } = usePortal();
+  const { config } = usePortal();
   const { pathname, hash } = useLocation();
   const today = useMemo(
     () => new Date().toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila' }),
@@ -43,8 +43,8 @@ export function Masthead() {
             <a href={NATIONAL_URL} target="_blank" rel="noopener">
               National picture <span aria-hidden="true">↗</span>
             </a>
-            <a href={`${client.base}/docs`} target="_blank" rel="noopener">
-              API <span aria-hidden="true">↗</span>
+            <a href="https://betterquezoncity.org/budget" target="_blank" rel="noopener">
+              Budget API <span aria-hidden="true">↗</span>
             </a>
             <a href={SOURCE_CODE_URL} target="_blank" rel="noopener">
               Build your own <span aria-hidden="true">↗</span>
@@ -124,7 +124,7 @@ export function Footer() {
           </li>
           <li>
             <span className="label">Every project, nationwide</span>
-            <a href={NATIONAL_URL} target="_blank" rel="noopener">budget.bettergov.ph ↗</a>
+            <a href={NATIONAL_URL} target="_blank" rel="noopener">betterquezoncity.org/budget ↗</a>
           </li>
           <li>
             <span className="label">Data</span>

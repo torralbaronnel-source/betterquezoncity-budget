@@ -204,7 +204,7 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
           </div>
 
           <p className="small links">
-            <External href={p.url}>This project on budget.bettergov.ph</External>
+            <External href="https://betterquezoncity.org/budget">This project in the Quezon City budget</External>
             <br />
             <External href={client.href(p.api_url)}>The API record (JSON)</External>
           </p>

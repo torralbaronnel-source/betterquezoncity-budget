@@ -419,7 +419,7 @@ export function composeLetter(input: LetterInput): LetterDoc {
   } else {
     notes.push('The documents list DPWH projects by DPWH office. No district engineering office is listed for this district, so no project can be linked to it. The documents do not say who asked for any project.');
   }
-  notes.push(`This letter online, with the record of every project in it: ${input.portalUrl}/letter/${input.slug}. The full disclaimer: https://budget.bettergov.ph/hgab/2027/methodology#disclaimer.`);
+  notes.push(`This letter online, with the record of every project in it: ${input.portalUrl}/letter/${input.slug}. The full disclaimer: https://betterquezoncity.org/budget.`);
   notes.push(`Prepared with the ${LETTER_CREDIT}.`);
   blocks.push({ kind: 'notes', title: 'About these figures', items: notes });
 
