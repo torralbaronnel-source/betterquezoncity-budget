@@ -67,6 +67,12 @@ export default function InfrastructurePage() {
             <>
               <section className="section" aria-labelledby="inf-stages-h">
                 <h2 id="inf-stages-h" className="section-h">The 2027 stages</h2>
+                <ol className="plain-list numbered-list">
+                  <li><strong>NEP (submitted)</strong> — the President’s proposal; every later amount is measured against it.</li>
+                  <li><strong>House bill (approved)</strong> — HB 10858 against the NEP: insertions, deletions and amount changes, each traced to its page.</li>
+                  <li><strong>Senate (committee report, then second reading)</strong> — the Senate’s amendments against the House bill; still proposals.</li>
+                  <li><strong>Bicameral conference, then signing</strong> — one settled text becomes the GAA, the budget that is law. Enacted years sit on the <Link to="/gaa">budgets page</Link>.</li>
+                </ol>
                 <div className="ogrid">
                   <StageCard
                     label="NEP · submitted"

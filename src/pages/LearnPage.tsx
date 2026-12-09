@@ -72,6 +72,32 @@ export default function LearnPage() {
         </div>
       </section>
 
+      <section className="section" aria-labelledby="learn-now-h">
+        <h2 id="learn-now-h" className="section-h">Where the FY2027 budget is now</h2>
+        <ol className="plain-list numbered-list">
+          <li>
+            <strong>August 2026 — the NEP.</strong> The President submitted the proposed budget.{' '}
+            <Link to="/nep">Quezon City’s NEP lines</Link> are the starting point.
+          </li>
+          <li>
+            <strong>House approval — HB 10858, third reading.</strong> The House passed its version against the NEP,
+            line by line. That comparison is the <Link to="/">project list</Link>.
+          </li>
+          <li>
+            <strong>November 2026 — Senate committee report.</strong> The Senate Committee on Finance reported its
+            amendments; <Link to="/senate" search={{ v: 'cr' }}>the committee-report version</Link> keeps every change from the House bill.
+          </li>
+          <li>
+            <strong>December 2026 — Senate second reading.</strong> The Senate adopted its amendments on second reading,
+            for third reading. The <Link to="/senate">Senate page</Link> defaults to this latest version.
+          </li>
+          <li>
+            <strong>Next — bicameral conference, then signing.</strong> Both chambers settle one text; only the signed
+            General Appropriations Act is law. Enacted years are on the <Link to="/gaa">2020–2026 page</Link>.
+          </li>
+        </ol>
+      </section>
+
       <Await state={scope} what="the Quezon City projects">
         {(s) => {
           const sum = summarise(s.projects);

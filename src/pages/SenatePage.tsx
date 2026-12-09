@@ -136,6 +136,16 @@ export default function SenatePage() {
         ))}
       </div>
 
+      <section className="section" aria-labelledby="senate-read-h">
+        <h2 id="senate-read-h" className="section-h">How to read this page</h2>
+        <ol className="plain-list numbered-list">
+          <li><strong>Pick the version first</strong> — committee report (November) or second reading (December). The two are never added together.</li>
+          <li><strong>Read “Change vs House” against the House bill column</strong> — a cut line shows ₱0 in the Senate, with its House amount beside it.</li>
+          <li><strong>Open the source page</strong> for any line you mean to cite; the annex PDF page is the Senate document itself.</li>
+          <li><strong>Remember the stage</strong> — committee report and second reading are proposals. The bicameral conference and signing still follow.</li>
+        </ol>
+      </section>
+
       <section className="section" aria-labelledby="senate-totals-h">
         <h2 id="senate-totals-h" className="section-h">Quezon City lines by office — {ver.label}</h2>
         <table className="amounts">

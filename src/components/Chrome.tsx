@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { KIND_LABELS, shortNameOf } from '../config';
 import { usePortal } from '../lib/portal-context';
@@ -8,19 +8,58 @@ import betterGovLogo from '../assets/bettergov-horizontal-primary.png.asset.json
 
 const BETTERGOV_LOGO = betterGovLogo.url;
 
-const NAV = [
-  { to: '/', hash: '', label: '2027 projects' },
-  { to: '/', hash: '#offices', label: 'Offices and districts' },
-  { to: '/senate', hash: '', label: 'Senate 2027' },
-  { to: '/infrastructure', hash: '', label: 'Infrastructure' },
-  { to: '/explore', hash: '', label: 'Explore' },
-  { to: '/leaderboard', hash: '', label: 'Leaderboards' },
-  { to: '/citizen-reports', hash: '', label: 'Citizen reports' },
-  { to: '/gaa', hash: '', label: 'Budgets 2020–2026' },
-  { to: '/hearings', hash: '', label: 'Hearings' },
-  { to: '/letter', hash: '', label: 'Write a letter' },
-  { to: '/about', hash: '', label: 'About the data' },
-] as const;
+interface NavChild {
+  to: string;
+  hash?: string;
+  label: string;
+}
+
+interface NavItem {
+  label: string;
+  to?: string;
+  hash?: string;
+  children?: NavChild[];
+}
+
+/** Top-level sections; the long tail lives in dropdowns so the bar stays short. */
+const NAV: NavItem[] = [
+  {
+    label: '2027 projects',
+    children: [
+      { to: '/', label: 'Project list — NEP vs House bill' },
+      { to: '/', hash: '#offices', label: 'Offices and legislative districts' },
+      { to: '/nep', label: 'NEP 2027 — as submitted' },
+      { to: '/explore', label: 'Explore breakdowns' },
+    ],
+  },
+  { to: '/senate', label: 'Senate 2027' },
+  { to: '/infrastructure', label: 'Infrastructure' },
+  {
+    label: 'Analysis',
+    children: [
+      { to: '/leaderboard', label: 'Leaderboards' },
+      { to: '/redflags', label: 'Red flags — check first' },
+      { to: '/citizen-reports', label: 'Citizen reports' },
+      { to: '/indicators', label: 'Indicators' },
+      { to: '/contractors', label: 'Contractors' },
+    ],
+  },
+  { to: '/gaa', label: 'Budgets 2020–2026' },
+  { to: '/hearings', label: 'Hearings' },
+  { to: '/letter', label: 'Write a letter' },
+  {
+    label: 'Reference',
+    children: [
+      { to: '/about', label: 'About the data' },
+      { to: '/learn', label: 'Learn — how to read the budget' },
+      { to: '/methodology', label: 'Methodology and sources' },
+      { to: '/glossary', label: 'Glossary' },
+      { to: '/docs', label: 'Budget API docs' },
+      { to: '/disclaimer', label: 'Disclaimer' },
+      { to: '/terms', label: 'Terms of use' },
+    ],
+  },
+];
 
 export function Masthead() {
   const { config } = usePortal();
@@ -74,26 +113,89 @@ export function Masthead() {
       </div>
       <nav className="subnav" aria-label="Sections">
         <div className="page subnav-inner">
-          {NAV.map((n) => {
-            const active = pathname === n.to && (n.hash ? hash === n.hash : hash !== '#offices');
-            return (
+          {NAV.map((n) =>
+            n.children ? (
+              <NavDropdown
+                key={n.label}
+                label={n.label}
+                childrenItems={n.children}
+                pathname={pathname}
+                hash={hash}
+              />
+            ) : (
               <Link
                 key={n.label}
-                to={n.to}
-                hash={n.hash.replace(/^#/, '')}
-                className={active ? 'active' : undefined}
-                aria-current={active ? 'page' : undefined}
-                // "Projects" from further down the same page goes back to the top.
-                onClick={() => !n.hash && pathname === n.to && window.scrollTo(0, 0)}
+                to={n.to!}
+                hash={(n.hash ?? '').replace(/^#/, '')}
+                className={pathname === n.to ? 'active' : undefined}
+                aria-current={pathname === n.to ? 'page' : undefined}
+                onClick={() => pathname === n.to && window.scrollTo(0, 0)}
               >
                 {n.label}
               </Link>
-            );
-          })}
+            ),
+          )}
         </div>
       </nav>
     </header>
     </>
+  );
+}
+
+/** A top-nav dropdown: opens on hover/focus/click, closes on leave, Escape or blur-out. */
+function NavDropdown({
+  label,
+  childrenItems,
+  pathname,
+  hash,
+}: {
+  label: string;
+  childrenItems: NavChild[];
+  pathname: string;
+  hash: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const isActive = (c: NavChild) =>
+    pathname === c.to && (c.hash ? hash === c.hash : c.to !== '/' || hash !== '#offices');
+  const anyActive = childrenItems.some(isActive);
+  return (
+    <div
+      className="nav-drop"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        className={`nav-drop-btn${anyActive ? ' active' : ''}`}
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((v) => !v)}
+        onFocus={() => setOpen(true)}
+      >
+        {label} <span className="nav-caret" aria-hidden="true">▾</span>
+      </button>
+      {open && (
+        <div className="nav-menu" role="menu" aria-label={label}>
+          {childrenItems.map((c) => (
+            <Link
+              key={c.label}
+              to={c.to}
+              hash={(c.hash ?? '').replace(/^#/, '')}
+              role="menuitem"
+              onClick={() => setOpen(false)}
+            >
+              {c.label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

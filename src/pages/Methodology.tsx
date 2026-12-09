@@ -59,6 +59,28 @@ function MethodologyView({ scope, overview }: { scope: ScopeResult; overview: Ov
         </ul>
       </section>
 
+      <section className="section" aria-labelledby="m-trace-h">
+        <h2 id="m-trace-h" className="section-h">Trace any figure in four steps</h2>
+        <ol className="plain-list numbered-list">
+          <li>
+            <strong>Open the project page.</strong> Each amount sits beside the version it came from — NEP, House bill,
+            Senate — and a dash means that version has no such line, never zero.
+          </li>
+          <li>
+            <strong>Read the status word.</strong> “In the House bill only” and “in the NEP only” are candidates for
+            review; “unconfirmed match” means the pairing rests on a similar name, not an exact one.
+          </li>
+          <li>
+            <strong>Open the source page.</strong> The “NEP p. n” / “HB p. n” link opens the published PDF at that page —
+            the document itself, not a summary of it.
+          </li>
+          <li>
+            <strong>Check the checks.</strong> The reconciliation below re-adds the portal’s copy against the totals the
+            documents publish, check by check.
+          </li>
+        </ol>
+      </section>
+
       <section className="section" aria-labelledby="m-pair-h">
         <h2 id="m-pair-h" className="section-h">How a NEP line and a House-bill line are paired</h2>
         <p className="section-lede">

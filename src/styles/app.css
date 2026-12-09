@@ -64,8 +64,8 @@
 .masthead-with { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-decoration: none; flex-shrink: 0; }
 .masthead-with img { height: 26px; width: auto; display: block; }
 
-.subnav { background: var(--accent-deep); overflow: hidden; }
-.subnav-inner { display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }
+.subnav { background: var(--accent-deep); position: relative; }
+.subnav-inner { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .subnav-inner::-webkit-scrollbar { display: none; }
 .subnav a {
   display: inline-flex;
@@ -81,6 +81,55 @@
 }
 .subnav a:hover { color: var(--on-accent); }
 .subnav a.active { color: var(--on-accent); border-bottom-color: var(--on-accent); }
+
+/* Top-nav dropdowns: short bar, long tail in menus. */
+.nav-drop { position: relative; }
+.nav-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  font-family: var(--font-hero);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--on-accent-muted);
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nav-drop-btn:hover { color: var(--on-accent); }
+.nav-drop-btn.active { color: var(--on-accent); border-bottom-color: var(--on-accent); }
+.nav-caret { font-size: 10px; }
+.nav-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 270px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--accent);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  z-index: 60;
+}
+.nav-drop:last-child .nav-menu { left: auto; right: 0; }
+.nav-menu a {
+  color: var(--ink);
+  min-height: 0;
+  padding: 8px 10px;
+  font-size: 14px;
+  border-bottom: none;
+  white-space: nowrap;
+}
+.nav-menu a:hover { background: var(--paper-2); color: var(--accent-deep); }
+
+/* Numbered reading steps (markers explicit so resets cannot hide them). */
+.numbered-list { list-style-type: decimal; }
 
 .config-warning {
   margin-top: 16px;

@@ -41,6 +41,17 @@ export default function DocsPage() {
         </p>
       </PageHead>
 
+      <section className="section" aria-labelledby="api-conv-h">
+        <h2 id="api-conv-h" className="section-h">Conventions</h2>
+        <ul className="plain-list">
+          <li><strong>Amounts are integer pesos.</strong> <code>null</code> means that version has no such line — never zero.</li>
+          <li><strong>Compare, never add.</strong> The NEP and the House bill are two versions of one budget.</li>
+          <li><strong>Pagination.</strong> Project lists page with <code>limit</code>/<code>offset</code>; GAA lists page with <code>limit</code>/<code>cursor</code>.</li>
+          <li><strong>Pairings are candidates.</strong> “House-only” and “NEP-only” lines are leads to check, not confirmed insertions or deletions.</li>
+          <li><strong>Public and read-only.</strong> No key, no account; every GET above can be re-asked from the links on this page.</li>
+        </ul>
+      </section>
+
       <Await state={scope} what="the Quezon City queries">
         {(s) => {
           const summary = summarise(s.projects);
