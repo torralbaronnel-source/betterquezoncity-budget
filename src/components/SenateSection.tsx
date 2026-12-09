@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { php, phpDelta, phpFull } from '../lib/format';
 import {
-  SENATE,
   SENATE_STATUS_LABELS,
+  senateRows,
   senateSnapshotDate,
 } from '../lib/senate';
 
@@ -13,7 +13,7 @@ import {
  * are compared per version, never added.
  */
 export default function SenateSection() {
-  const rows = SENATE.rows;
+  const rows = senateRows('cr');
   if (rows.length === 0) return null;
 
   const byOffice = new Map<string, { n: number; changed: number; nep: number; house: number; senate: number }>();
@@ -51,7 +51,7 @@ export default function SenateSection() {
         <a href="https://betterquezoncity.org/budget" target="_blank" rel="noopener">
           betterquezoncity.org/budget ↗
         </a>
-        .
+        . <Link to="/senate">Open the Quezon City Senate page →</Link>
       </p>
       <div>
         <table className="amounts">

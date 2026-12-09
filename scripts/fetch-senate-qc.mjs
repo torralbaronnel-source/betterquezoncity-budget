@@ -1,10 +1,12 @@
 /**
- * Build-time snapshot of Senate Committee Report FY2027 lines for the
- * Quezon City scope only. The BetterGov Budget API has no Senate endpoints
- * (OpenAPI checked); Senate desk data is published as parquet files on the
- * budget-assets host. This script downloads them, keeps only QC-scoped rows
- * (the two QC district engineering offices, plus whole-word "Quezon City"
- * titles in NCR/no-region rows — the same scope rule as portal.config.ts),
+ * Build-time snapshot of Senate FY2027 lines for the Quezon City scope only,
+ * both published versions: the Committee Report (Nov 2026) and the
+ * second-reading amendments (Dec 2026). The BetterGov Budget API has no
+ * Senate endpoints (OpenAPI checked); Senate desk data is published as
+ * parquet files on the budget-assets host. This script downloads them,
+ * keeps only QC-scoped rows (the two QC district engineering offices, plus
+ * whole-word "Quezon City" titles in NCR/no-region rows — the same scope
+ * rule as portal.config.ts), tags each row with its version (`cr`/`r2`),
  * and writes src/qc-data/qc-senate-2027.json, imported by src/lib/senate.ts.
  *
  * Runs as part of `prebuild`. On network failure it keeps the committed
@@ -45,24 +47,29 @@ const KEEP = [
 
 let rows = [];
 const sources = {};
-for (const ds of DATASETS) {
-  const url = `${ASSETS}/${ds}/projects.parquet`;
-  sources[ds] = url;
-  try {
-    const file = await asyncBufferFromUrl({ url });
-    const objects = await parquetReadObjects({ file, compressors });
-    const kept = objects.filter(inScope).map((o) => {
-      const row = { dataset: ds };
-      for (const k of KEEP) {
-        const v = o[k] ?? null;
-        row[k] = typeof v === 'bigint' ? Number(v) : v;
-      }
-      return row;
-    });
-    rows = rows.concat(kept);
-    console.log(`senate snapshot: ${ds} — ${objects.length} rows, ${kept.length} QC-scoped`);
-  } catch (err) {
-    console.warn(`senate snapshot: ${ds} FAILED (${err.message})`);
+for (const version of [
+  { key: 'cr', base: ASSETS },
+  { key: 'r2', base: `${ASSETS}/r2` },
+]) {
+  for (const ds of DATASETS) {
+    const url = `${version.base}/${ds}/projects.parquet`;
+    sources[`${version.key}:${ds}`] = url;
+    try {
+      const file = await asyncBufferFromUrl({ url });
+      const objects = await parquetReadObjects({ file, compressors });
+      const kept = objects.filter(inScope).map((o) => {
+        const row = { dataset: ds, version: version.key };
+        for (const k of KEEP) {
+          const v = o[k] ?? null;
+          row[k] = typeof v === 'bigint' ? Number(v) : v;
+        }
+        return row;
+      });
+      rows = rows.concat(kept);
+      console.log(`senate snapshot: ${version.key}/${ds} — ${objects.length} rows, ${kept.length} QC-scoped`);
+    } catch (err) {
+      console.warn(`senate snapshot: ${version.key}/${ds} FAILED (${err.message})`);
+    }
   }
 }
 
@@ -79,7 +86,7 @@ const snapshot = {
   fetchedAt: new Date().toISOString(),
   source: sources,
   manifest: `${ASSETS}/manifest.json`,
-  note: 'Senate Committee Report on HB 10858 (FY2027 GAB), QC scope only. Committee report stage — not enacted; floor vote and bicameral conference follow.',
+  note: 'Senate versions of HB 10858 (FY2027 GAB), QC scope only: Committee Report (Nov 2026) and second reading, for third reading (Dec 2026). Committee-report/second-reading stage — not enacted; bicameral conference follows. Amounts compared per version, never added.',
   rows,
 };
 writeFileSync(outPath, JSON.stringify(snapshot));

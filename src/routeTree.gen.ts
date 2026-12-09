@@ -15,6 +15,7 @@ import { Route as DistrictsRouteImport } from './routes/districts'
 import { Route as GaaRouteImport } from './routes/gaa'
 import { Route as HearingsRouteImport } from './routes/hearings'
 import { Route as LetterRouteImport } from './routes/letter'
+import { Route as SenateRouteImport } from './routes/senate'
 import { Route as HearingsIndexRouteImport } from './routes/hearings/index'
 import { Route as LetterIndexRouteImport } from './routes/letter/index'
 import { Route as LetterSlugRouteImport } from './routes/letter/$slug'
@@ -51,6 +52,11 @@ const LetterRoute = LetterRouteImport.update({
   path: '/letter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SenateRoute = SenateRouteImport.update({
+  id: '/senate',
+  path: '/senate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HearingsIndexRoute = HearingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/gaa': typeof GaaRoute
   '/hearings': typeof HearingsRouteWithChildren
   '/letter': typeof LetterRouteWithChildren
+  '/senate': typeof SenateRoute
   '/letter/$slug': typeof LetterSlugRoute
   '/hearings/': typeof HearingsIndexRoute
   '/letter/': typeof LetterIndexRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/districts': typeof DistrictsRoute
   '/gaa': typeof GaaRoute
+  '/senate': typeof SenateRoute
   '/letter/$slug': typeof LetterSlugRoute
   '/hearings': typeof HearingsIndexRoute
   '/letter': typeof LetterIndexRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/gaa': typeof GaaRoute
   '/hearings': typeof HearingsRouteWithChildren
   '/letter': typeof LetterRouteWithChildren
+  '/senate': typeof SenateRoute
   '/letter/$slug': typeof LetterSlugRoute
   '/hearings/': typeof HearingsIndexRoute
   '/letter/': typeof LetterIndexRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/gaa'
     | '/hearings'
     | '/letter'
+    | '/senate'
     | '/letter/$slug'
     | '/hearings/'
     | '/letter/'
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/districts'
     | '/gaa'
+    | '/senate'
     | '/letter/$slug'
     | '/hearings'
     | '/letter'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/gaa'
     | '/hearings'
     | '/letter'
+    | '/senate'
     | '/letter/$slug'
     | '/hearings/'
     | '/letter/'
@@ -163,6 +175,7 @@ export interface RootRouteChildren {
   GaaRoute: typeof GaaRoute
   HearingsRoute: typeof HearingsRouteWithChildren
   LetterRoute: typeof LetterRouteWithChildren
+  SenateRoute: typeof SenateRoute
   ProjectsDatasetIdRoute: typeof ProjectsDatasetIdRoute
 }
 
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/letter'
       fullPath: '/letter'
       preLoaderRoute: typeof LetterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/senate': {
+      id: '/senate'
+      path: '/senate'
+      fullPath: '/senate'
+      preLoaderRoute: typeof SenateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hearings/': {
@@ -282,6 +302,7 @@ const rootRouteChildren: RootRouteChildren = {
   GaaRoute: GaaRoute,
   HearingsRoute: HearingsRouteWithChildren,
   LetterRoute: LetterRouteWithChildren,
+  SenateRoute: SenateRoute,
   ProjectsDatasetIdRoute: ProjectsDatasetIdRoute,
 }
 export const routeTree = rootRouteImport

@@ -11,6 +11,7 @@ const BETTERGOV_LOGO = betterGovLogo.url;
 const NAV = [
   { to: '/', hash: '', label: '2027 projects' },
   { to: '/', hash: '#offices', label: 'Offices and districts' },
+  { to: '/senate', hash: '', label: 'Senate 2027' },
   { to: '/gaa', hash: '', label: 'Budgets 2020–2026' },
   { to: '/hearings', hash: '', label: 'Hearings' },
   { to: '/letter', hash: '', label: 'Write a letter' },
