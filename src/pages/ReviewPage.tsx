@@ -26,9 +26,9 @@ import {
   VERDICT_LABELS,
   documentChecklist,
   loadReviews,
+  mergeReview,
   redFlagScore,
   reviewsSummary,
-  saveReviews,
   suggestedLabel,
   type ReviewVerdict,
   type StoredReview,
@@ -134,13 +134,24 @@ function ReviewList({
   const [shown, setShown] = useState(PAGE);
 
   const [reviews, setReviews] = useState<Record<string, StoredReview>>({});
+  const [reviewsLoaded, setReviewsLoaded] = useState(false);
   useEffect(() => {
     setReviews(loadReviews());
+    setReviewsLoaded(true);
+  }, []);
+  // Another tab's saves appear without a reload.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'qc-budget-reviews-v1') setReviews(loadReviews());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  const persist = (next: Record<string, StoredReview>) => {
-    setReviews(next);
-    saveReviews(next);
+  const persist = (key: string, review: StoredReview | null): boolean => {
+    const { reviews: merged, ok } = mergeReview(key, review);
+    setReviews(merged);
+    return ok;
   };
 
   const setSearch = (patch: Record<string, string | undefined>) => {
@@ -221,6 +232,23 @@ function ReviewList({
   const selected = filtered.find((p) => p.key === selectedKey) ?? filtered[0] ?? null;
   const selectedIndex = selected ? filtered.findIndex((p) => p.key === selected.key) : -1;
 
+  const goTo = (index: number) => {
+    const target = filtered[index];
+    if (!target) return;
+    setSelectedKey(target.key);
+    setShown((s) => Math.max(s, index + 1));
+  };
+
+  // Keep the selected row visible when navigating with Prev/Next.
+  useEffect(() => {
+    if (!selected) return;
+    try {
+      document.querySelector(`[data-review-key="${CSS.escape(selected.key)}"]`)?.scrollIntoView({ block: 'nearest' });
+    } catch {
+      /* selector unsupported: selection still changes */
+    }
+  }, [selectedKey, selected]);
+
   const reviewedCount = Object.keys(reviews).length;
 
   return (
@@ -228,7 +256,7 @@ function ReviewList({
       <div className="toolbar" role="group" aria-label="Pick your district">
         <label className="field field-grow">
           <span className="label">Your legislative district</span>
-          <select value={district} onChange={(e) => setSearch({ district: e.target.value || undefined })}>
+          <select value={district} onChange={(e) => setSearch({ district: e.target.value || undefined, office: undefined })}>
             <option value="">All of Quezon City (both DEOs)</option>
             {DISTRICT_OPTIONS.map((d) => (
               <option key={d.id} value={d.label}>
@@ -344,15 +372,15 @@ function ReviewList({
             <p className="state">No project matches these filters. Clear the district, status or search.</p>
           ) : (
             <>
-              <div role="list">
+              <ul className="review-list">
                 {filtered.slice(0, shown).map((p) => {
                   const mine = reviews[p.key];
                   const score = redFlagScore(p);
                   return (
+                    <li key={p.key}>
                     <button
-                      key={p.key}
                       type="button"
-                      role="listitem"
+                      data-review-key={p.key}
                       className={`review-row${selected?.key === p.key ? ' active' : ''}`}
                       aria-pressed={selected?.key === p.key}
                       onClick={() => setSelectedKey(p.key)}
@@ -370,9 +398,10 @@ function ReviewList({
                         <span>{count(score.score)} flag point(s)</span>
                       </span>
                     </button>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
               {filtered.length > shown && (
                 <div className="more">
                   <span className="muted">Showing {count(shown)} of {count(filtered.length)}</span>
@@ -387,21 +416,26 @@ function ReviewList({
 
         <section aria-labelledby="rv-panel-h">
           <h2 id="rv-panel-h" className="section-h">Review a project</h2>
-          {selected ? (
+          {!reviewsLoaded ? (
+            <p className="state" role="status"><span className="spinner" aria-hidden="true" /> Loading your saved reviews…</p>
+          ) : selected ? (
             <ReviewPanel
               key={selected.key}
               project={selected}
               districtLabel={district || null}
               servedLabels={officeDistricts.get(officeKey(selected.office))?.labels ?? []}
               saved={reviews[selected.key] ?? null}
-              onSave={(review) => persist({ ...reviews, [selected.key]: review })}
-              onRemove={() => {
-                const next = { ...reviews };
-                delete next[selected.key];
-                persist(next);
+              onSave={(review) => {
+                const ok = persist(selected.key, review);
+                if (ok && hideReviewed) {
+                  const next = filtered.slice(selectedIndex + 1).find((p) => !reviews[p.key]);
+                  if (next) goTo(filtered.indexOf(next));
+                }
+                return ok;
               }}
-              onPrev={selectedIndex > 0 ? () => setSelectedKey(filtered[selectedIndex - 1].key) : null}
-              onNext={selectedIndex >= 0 && selectedIndex < filtered.length - 1 ? () => setSelectedKey(filtered[selectedIndex + 1].key) : null}
+              onRemove={() => persist(selected.key, null)}
+              onPrev={selectedIndex > 0 ? () => goTo(selectedIndex - 1) : null}
+              onNext={selectedIndex >= 0 && selectedIndex < filtered.length - 1 ? () => goTo(selectedIndex + 1) : null}
             />
           ) : (
             <p className="state">Pick a project from the queue.</p>
@@ -442,7 +476,7 @@ function ReviewPanel({
   districtLabel: string | null;
   servedLabels: string[];
   saved: StoredReview | null;
-  onSave: (r: StoredReview) => void;
+  onSave: (r: StoredReview) => boolean;
   onRemove: () => void;
   onPrev: (() => void) | null;
   onNext: (() => void) | null;
@@ -451,6 +485,11 @@ function ReviewPanel({
   const [notes, setNotes] = useState(saved?.notes ?? '');
   const [checks, setChecks] = useState<string[]>(saved?.checks ?? []);
   const [justSaved, setJustSaved] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const dirty = () => {
+    setJustSaved(false);
+    setSaveFailed(false);
+  };
 
   const detailQuery = useQuery({
     ...projectQueryOptions(p.dataset, p.id),
@@ -460,16 +499,22 @@ function ReviewPanel({
   const alsoSenate = senate ?? senateRows('cr').find((r) => r.house_id === p.id) ?? null;
   const checklist = documentChecklist(p, alsoSenate);
   const score = redFlagScore(p);
-  const letterId = servedLabels.length
-    ? DISTRICT_OPTIONS.find((d) => d.label === (districtLabel ?? servedLabels[0]))?.id
+  const housePage = p.pdf_url.hgab3 ? p.hgab3_page : p.hgab2_page;
+  // Only letter-link when the reader picked a district — in All-QC mode any
+  // single district would be arbitrary.
+  const letterId = districtLabel
+    ? DISTRICT_OPTIONS.find((d) => d.label === districtLabel)?.id
     : undefined;
 
-  const toggleCheck = (id: string) =>
+  const toggleCheck = (id: string) => {
+    dirty();
     setChecks((prev) => (prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]));
+  };
 
   const save = () => {
-    onSave({ verdict, notes, checks, updatedAt: new Date().toISOString() });
-    setJustSaved(true);
+    const ok = onSave({ verdict, notes, checks, updatedAt: new Date().toISOString() });
+    setJustSaved(ok);
+    setSaveFailed(!ok);
   };
 
   return (
@@ -512,13 +557,13 @@ function ReviewPanel({
             <td className="num r strong" title={phpFull(p.house_php)}>{php(p.house_php)}</td>
             <td>
               {p.pdf_url.hgab3 || p.pdf_url.hgab2 ? (
-                <External href={(p.pdf_url.hgab3 ?? p.pdf_url.hgab2)!}>{p.house_page ? `HB p. ${p.house_page}` : 'HB PDF'}</External>
+                <External href={(p.pdf_url.hgab3 ?? p.pdf_url.hgab2)!}>{housePage ? `HB p. ${housePage}` : 'HB PDF'}</External>
               ) : '—'}
             </td>
           </tr>
           {alsoSenate && (
             <tr>
-              <th scope="row">Senate (2nd reading)</th>
+              <th scope="row">Senate {(alsoSenate.version ?? 'r2') === 'r2' ? '(2nd reading)' : '(committee report)'}</th>
               <td className="num r" title={phpFull(alsoSenate.senate_php)}>{alsoSenate.senate_php === 0 ? '₱0' : php(alsoSenate.senate_php)}</td>
               <td>
                 {senatePdfUrl(alsoSenate.dataset, alsoSenate.senate_page, alsoSenate.version ?? 'r2') ? (
@@ -566,7 +611,7 @@ function ReviewPanel({
       <h4 className="sub-h">Your review</h4>
       <label className="field">
         <span className="label">Verdict</span>
-        <select value={verdict} onChange={(e) => setVerdict(e.target.value as ReviewVerdict)}>
+        <select value={verdict} onChange={(e) => { dirty(); setVerdict(e.target.value as ReviewVerdict); }}>
           {(Object.keys(VERDICT_LABELS) as ReviewVerdict[]).map((v) => (
             <option key={v} value={v}>{VERDICT_LABELS[v]}</option>
           ))}
@@ -576,7 +621,7 @@ function ReviewPanel({
         <span className="label">Notes (what you verified, what is missing or unclear)</span>
         <textarea
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
+          onChange={(e) => { dirty(); setNotes(e.target.value); }}
           rows={4}
           placeholder="e.g. Amount matches HB p. 214. Barangay named in title, but no coordinates — could not locate on the ground yet."
           style={{ font: 'inherit', padding: '8px 10px', border: '1px solid var(--rule)', background: 'var(--paper)', color: 'var(--ink)' }}
@@ -592,7 +637,13 @@ function ReviewPanel({
           </button>
         )}
         <span aria-live="polite" className="muted small">
-          {justSaved ? 'Saved on this device.' : saved ? `Saved ${date(saved.updatedAt)} — on this device only.` : 'Not submitted anywhere — saved on this device.'}
+          {saveFailed
+            ? 'Could not save on this device (storage unavailable) — copy your notes before leaving this page.'
+            : justSaved
+              ? 'Saved on this device.'
+              : saved
+                ? `Saved ${date(saved.updatedAt)} — on this device only.`
+                : 'Not submitted anywhere — saved on this device.'}
         </span>
       </div>
 

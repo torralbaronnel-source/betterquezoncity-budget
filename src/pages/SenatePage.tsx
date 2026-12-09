@@ -6,7 +6,7 @@
  * Senate parquet files and keeps only Quezon City rows. Neither version is
  * enacted; amounts are compared per version, never added across versions.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { PageHead } from '../components/Chrome';
 import { External } from '../components/Bits';
@@ -54,6 +54,10 @@ export default function SenatePage() {
 
   // Draft search box: local typing state, URL commits after a pause.
   const [draftQ, setDraftQ] = useState(q);
+  const paramsRef = useRef(params);
+  useEffect(() => {
+    paramsRef.current = params;
+  });
   useEffect(() => {
     if (draftQ !== q) setDraftQ(q);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -61,7 +65,7 @@ export default function SenatePage() {
   useEffect(() => {
     if (draftQ === q) return;
     const t = setTimeout(() => {
-      void navigate({ to: '.', search: { ...params, q: draftQ || undefined }, replace: true });
+      void navigate({ to: '.', search: { ...paramsRef.current, q: draftQ || undefined }, replace: true });
     }, 300);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps

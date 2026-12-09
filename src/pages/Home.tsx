@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearch } from '@tanstack/react-router';
 import type { BridgeGroup, DatasetInfo, Disclaimer, GroupInfo } from '../api/types';
 import { BRIDGE_GROUPS } from '../api/types';
@@ -89,6 +89,10 @@ function Projects({ scope, datasets }: { scope: ScopeResult; datasets: DatasetIn
   // list) commits after a short pause, so keystrokes are never dropped by a
   // re-render racing the navigation.
   const [draftQ, setDraftQ] = useState(q);
+  const paramsRef = useRef(params);
+  useEffect(() => {
+    paramsRef.current = params;
+  });
   useEffect(() => {
     if (draftQ !== q) setDraftQ(q);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -96,7 +100,7 @@ function Projects({ scope, datasets }: { scope: ScopeResult; datasets: DatasetIn
   useEffect(() => {
     if (draftQ === q) return;
     const t = setTimeout(() => {
-      void navigate({ to: '.', search: { ...params, q: draftQ || undefined }, replace: true });
+      void navigate({ to: '.', search: { ...paramsRef.current, q: draftQ || undefined }, replace: true });
     }, 300);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -115,6 +115,7 @@ function NepContext() {
   const dpwh = data.departments.find((d) => d.id === '18');
   const qcUnits = (units.data?.data ?? []).filter((r) => /^Quezon City \d/.test(r.description));
   const ncr = (regions.data?.data ?? []).find((r) => r.code === '13');
+  const pctText = (v: number | null) => (v == null ? 'n/a' : `${v.toFixed(1)}%`);
 
   return (
     <section className="section" aria-labelledby="nep-context-h">
@@ -124,7 +125,7 @@ function NepContext() {
           <dt className="label">National NEP 2027</dt>
           <dd className="stat num" title={phpFull(data.national.amount)}>{php(data.national.amount)}</dd>
           <dd className="stat-sub">
-            {phpDelta(data.national.delta)} vs 2026 ({data.national.pct?.toFixed(1)}%) · {count(data.national.line_items)} lines
+            {phpDelta(data.national.delta)} vs 2026 ({pctText(data.national.pct)}) · {count(data.national.line_items)} lines
           </dd>
         </div>
         {dpwh && (
@@ -132,7 +133,7 @@ function NepContext() {
             <dt className="label">DPWH in the NEP</dt>
             <dd className="stat num" title={phpFull(dpwh.amount)}>{php(dpwh.amount)}</dd>
             <dd className="stat-sub">
-              {phpDelta(dpwh.delta)} vs 2026 ({dpwh.pct?.toFixed(1)}%) · {count(dpwh.line_items)} lines
+              {phpDelta(dpwh.delta)} vs 2026 ({pctText(dpwh.pct)}) · {count(dpwh.line_items)} lines
             </dd>
           </div>
         )}
@@ -146,6 +147,23 @@ function NepContext() {
           </div>
         )}
       </dl>
+
+      {regions.isError && (
+        <p className="fine">
+          The NCR region rollup could not be loaded right now.{' '}
+          <button type="button" className="link-button" onClick={() => void regions.refetch()}>
+            Try again
+          </button>
+        </p>
+      )}
+      {units.isError && (
+        <p className="fine">
+          The DPWH operating-unit rollup could not be loaded right now, so the QC DEO table below is missing.{' '}
+          <button type="button" className="link-button" onClick={() => void units.refetch()}>
+            Try again
+          </button>
+        </p>
+      )}
 
       {qcUnits.length > 0 && (
         <>
@@ -167,7 +185,7 @@ function NepContext() {
                   <td className="num">{count(r.count)}</td>
                   <td className="num r" title={phpFull(r.amount)}>{php(r.amount)}</td>
                   <td className="num r" title={phpFull(r.delta)}>
-                    {phpDelta(r.delta)} ({r.pct?.toFixed(1)}%)
+                    {phpDelta(r.delta)} ({pctText(r.pct)})
                   </td>
                 </tr>
               ))}

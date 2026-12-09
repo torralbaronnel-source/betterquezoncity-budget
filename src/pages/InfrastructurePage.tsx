@@ -77,8 +77,7 @@ export default function InfrastructurePage() {
                   <StageCard
                     label="NEP · submitted"
                     value={`${php(summary.nep.php)} in ${count(summary.nep.rows)} lines`}
-                    to="/"
-                    hash="projects"
+                    to="/nep"
                     text="The President’s proposal: every Quezon City line as submitted."
                   />
                   <StageCard

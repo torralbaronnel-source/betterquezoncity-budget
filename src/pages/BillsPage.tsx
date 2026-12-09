@@ -5,7 +5,7 @@
  * BatasWatch analysis summaries. BatasWatch is independent, not an official
  * government website — every bill links its official Congress source.
  */
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { External } from '../components/Bits';
@@ -30,12 +30,15 @@ export default function BillsPage() {
   const mode = textParam('mode') === 'topic' ? 'topic' : 'keyword';
   const appliedQ = textParam('q') || 'Quezon City';
   const rep = textParam('rep');
-  const page = Math.max(1, Number(textParam('page')) || 1);
+  const page = Math.max(1, Math.floor(Number(textParam('page')) || 1));
   const [draftQ, setDraftQ] = useState(appliedQ);
 
   const authorsQuery = useQuery(qcAuthorsQueryOptions());
   const authors = authorsQuery.data ?? [];
   const repAuthor = authors.find((a) => a.representation === rep);
+  // Topic (semantic) search is unfiltered by rep — never attribute its
+  // results to a representative.
+  const effectiveRep = mode === 'topic' ? undefined : repAuthor;
 
   const setSearch = (patch: Record<string, string | number | undefined>) => {
     void navigate({ to: '.', search: { ...params, ...patch }, replace: true });
@@ -47,23 +50,35 @@ export default function BillsPage() {
   };
 
   const query = useQuery({
-    queryKey: ['bataswatch-bills', mode, appliedQ, repAuthor?.id ?? '', page],
+    queryKey: ['bataswatch-bills', mode, appliedQ, effectiveRep?.id ?? '', page],
     queryFn: async () => {
       if (mode === 'topic') {
         const items = await fetchSemanticBills(appliedQ, 24);
         return { items, total: items.length, page: 1, perPage: items.length };
       }
-      if (repAuthor) {
-        return fetchAuthorBills(repAuthor.id, repAuthor.canonicalName, page, PER_PAGE);
+      if (effectiveRep) {
+        return fetchAuthorBills(effectiveRep.id, effectiveRep.canonicalName, page, PER_PAGE);
       }
       return fetchMeasures({ q: appliedQ, page, perPage: PER_PAGE });
     },
+    // With a rep in the URL, wait for the authors list to resolve the rep —
+    // never fall back to keyword results misattributed to that rep. Once
+    // authors have loaded (even if the rep label matches none), run keyword.
+    enabled: mode === 'topic' || !rep || authorsQuery.isSuccess,
     placeholderData: (prev) => prev,
   });
 
   const items = query.data?.items ?? [];
   const total = query.data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+
+  // Out-of-range page (stale/shared link): clamp back into range.
+  useEffect(() => {
+    if (mode !== 'topic' && query.data && total > 0 && page > pages) {
+      setSearch({ page: pages });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query.data, page, pages, total, mode]);
 
   return (
     <main className="page main">
@@ -103,7 +118,14 @@ export default function BillsPage() {
           <span className="label">Search type</span>
           <select
             value={mode}
-            onChange={(e) => setSearch({ mode: e.target.value === 'topic' ? 'topic' : undefined, page: undefined })}
+            onChange={(e) =>
+              setSearch({
+                mode: e.target.value === 'topic' ? 'topic' : undefined,
+                // Topic search is unfiltered by rep — clear it so the URL is honest.
+                rep: e.target.value === 'topic' ? undefined : rep || undefined,
+                page: undefined,
+              })
+            }
           >
             <option value="keyword">Keyword</option>
             <option value="topic">Topic (semantic)</option>
@@ -114,13 +136,30 @@ export default function BillsPage() {
         </button>
       </form>
 
-      {repAuthor && (
+      {effectiveRep && (
         <p className="filter-sums">
-          Showing bills credited to {repAuthor.displayName} ({repAuthor.representation}) —{' '}
+          Showing bills credited to {effectiveRep.displayName} ({effectiveRep.representation}) —{' '}
           <button type="button" className="link-button" onClick={() => setSearch({ rep: undefined, page: undefined })}>
             clear representative
           </button>
         </p>
+      )}
+
+      {rep && authorsQuery.isPending && (
+        <p className="state" role="status">
+          <span className="spinner" aria-hidden="true" /> Resolving the representative from BatasWatch…
+        </p>
+      )}
+      {rep && authorsQuery.isError && (
+        <p className="state state-error" role="alert">
+          Could not load the representative list.{' '}
+          <button type="button" className="button" onClick={() => void authorsQuery.refetch()}>
+            Try again
+          </button>
+        </p>
+      )}
+      {rep && mode !== 'topic' && authorsQuery.isSuccess && !repAuthor && (
+        <p className="state">Representative “{rep}” was not found in the BatasWatch author list — showing keyword results instead.</p>
       )}
 
       {query.isPending ? (
@@ -136,20 +175,24 @@ export default function BillsPage() {
             Try again
           </button>
         </div>
-      ) : items.length === 0 ? (
+      ) : items.length === 0 && total === 0 ? (
         <p className="state">No bill matches. Try fewer words, another representative, or the topic search.</p>
       ) : (
         <>
           <p className="filter-sums">
             {count(total)} {total === 1 ? 'bill' : 'bills'}
-            {mode === 'topic' ? ' by topic relevance' : repAuthor ? ` credited to ${repAuthor.displayName}` : ` matching “${appliedQ}”`}
+            {mode === 'topic' ? ' by topic relevance' : effectiveRep ? ` credited to ${effectiveRep.displayName}` : ` matching “${appliedQ}”`}
             {mode !== 'topic' && pages > 1 ? ` · page ${page} of ${count(pages)}` : ''}
           </p>
-          <ul className="docs">
-            {items.map((b) => (
-              <BillRow key={b.id} bill={b} topic={mode === 'topic'} />
-            ))}
-          </ul>
+          {items.length === 0 ? (
+            <p className="state">No bill on this page — use the controls below to go back.</p>
+          ) : (
+            <ul className="docs">
+              {items.map((b) => (
+                <BillRow key={b.id} bill={b} topic={mode === 'topic'} />
+              ))}
+            </ul>
+          )}
 
           {mode !== 'topic' && pages > 1 && (
             <div className="more">

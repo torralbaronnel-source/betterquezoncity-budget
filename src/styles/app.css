@@ -17,6 +17,7 @@
 @media (prefers-reduced-motion: reduce) {
   .main { animation: none; }
   .ocard, .button, .group-tile { transition: none !important; }
+  .button:hover, .ocard:hover { transform: none !important; }
 }
 .sep { color: var(--ink-mute); padding: 0 6px; }
 .small { font-size: 13px; }
@@ -170,7 +171,7 @@
 /* ---------- KPI row ---------- */
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 16px;
   margin: 0 0 40px;
 }
@@ -253,7 +254,7 @@
 /* ---------- Group tiles ---------- */
 .groups {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
   gap: 0;
   background: var(--paper);
   border: 1px solid var(--rule);
@@ -523,7 +524,7 @@
 .lt-notes ul { margin: 0; padding-left: 18px; font-size: 13px; }
 .lt-notes li { margin-bottom: 6px; }
 @media print {
-  .masthead, .footer, .lt-side, .lt-actions, .build-strip, .crumbs, .page-head, .lt-source-note { display: none !important; }
+  .masthead, .subnav, .footer, .lt-side, .lt-actions, .build-strip, .crumbs, .page-head, .lt-source-note { display: none !important; }
   .lt-layout { display: block; margin: 0; }
   .lt-paper { border: 0; box-shadow: none; max-width: none; padding: 0; }
   .lt-page { border-top: 0; margin-top: 24px; padding-top: 0; page-break-before: always; }
@@ -684,6 +685,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; background: var(--paper-
 
 /* ---------- Reviewer (/review) ---------- */
 .review-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.review-list { list-style: none; margin: 0; padding: 0; }
 .review-row {
   display: block;
   width: 100%;
@@ -705,4 +707,20 @@ code { font-family: var(--font-mono); font-size: 0.9em; background: var(--paper-
   .review-panel { position: static; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page-head { padding: 20px 22px; }
+}
+
+/* Sticky subnav offsets: wrapped bar and wide review panel clearance. */
+html { scroll-padding-top: 64px; }
+@media (max-width: 1200px) {
+  .review-panel { top: 104px; }
+}
+@media (max-width: 760px) {
+  html { scroll-padding-top: 150px; }
+}
+@media (max-width: 640px) {
+  .amounts { display: block; overflow-x: auto; }
+  .amounts caption { text-align: left; }
+  .nav-menu { left: auto; right: 0; max-width: calc(100vw - 16px); }
+  .nav-drop:first-child .nav-menu { left: 0; right: auto; }
+  .nav-menu a { white-space: normal; }
 }

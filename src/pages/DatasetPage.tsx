@@ -19,7 +19,7 @@ import { ProjectRowsTable } from './ExplorePage';
 
 export default function DatasetPage() {
   const { dataset } = useParams({ strict: false }) as { dataset: string };
-  const { scope, overview } = usePortal();
+  const { scope, overview, retry } = usePortal();
   const valid = (DATASET_KEYS as readonly string[]).includes(dataset);
   const regionsQuery = useQuery({ ...datasetRegionsQueryOptions(dataset), enabled: valid });
   const key = dataset as DatasetKey;
@@ -57,10 +57,25 @@ export default function DatasetPage() {
             // shown so readers can see the check, not just the zero.
             if (!rows.length) {
               const placeQuery = s.queries.find((q) => q.kind === 'place' && q.dataset === key);
+              const checkFailed = !placeQuery || placeQuery.failed;
               return (
                 <>
                   <section className="section" aria-labelledby="ds-empty-h">
                     <h2 id="ds-empty-h" className="section-h">No Quezon City lines in this program</h2>
+                    {checkFailed ? (
+                      <>
+                        <p className="section-lede">
+                          The scope check for this program could not be completed right now, so this page cannot confirm
+                          whether Quezon City has lines here. The rest of the portal is unaffected.
+                        </p>
+                        <p>
+                          <button type="button" className="button" onClick={retry}>
+                            Try again
+                          </button>
+                        </p>
+                      </>
+                    ) : (
+                      <>
                     <p className="section-lede">
                       In the FY2027 documents as the API publishes them, this program lists no project for Quezon City:
                       none is listed under either QC district engineering office, and none names Quezon City in NCR.
@@ -89,6 +104,8 @@ export default function DatasetPage() {
                       <External href={`https://budget.bettergov.ph/hgab/2027/${key}`}>budget.bettergov.ph</External>.
                       Scope rules: <Link to="/about">About the data</Link>.
                     </p>
+                      </>
+                    )}
                   </section>
                 </>
               );

@@ -7,7 +7,7 @@
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { BRIDGE_GROUPS, type Overview } from '../api/types';
-import { Await, Disclaimers, External } from '../components/Bits';
+import { Await, Disclaimers, External, safeHref } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
 import { count, date, php, phpFull } from '../lib/format';
 import { usePortal } from '../lib/portal-context';
@@ -155,7 +155,7 @@ function MethodologyView({ scope, overview }: { scope: ScopeResult; overview: Ov
                 {d.pages ? ` · file pages ${count(d.pages.from)}–${count(d.pages.to)}` : ''}
                 {d.bytes ? ` · ${(d.bytes / 1_000_000).toFixed(1)} MB` : ''}
               </span>
-              {d.source_url && (
+              {d.source_url && safeHref(d.source_url) && (
                 <span className="muted small">
                   {' '}· <a href={d.source_url} target="_blank" rel="noopener">{d.source_name ?? 'where it was published'}</a>
                 </span>

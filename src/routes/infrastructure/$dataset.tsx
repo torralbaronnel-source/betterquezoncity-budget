@@ -1,8 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 
+import { DATASET_KEYS } from "../../config";
 import DatasetPage from "../../pages/DatasetPage";
 
 export const Route = createFileRoute("/infrastructure/$dataset")({
+  beforeLoad: ({ params }) => {
+    if (!(DATASET_KEYS as readonly string[]).includes(params.dataset)) throw notFound();
+  },
   head: () => ({
     meta: [
       { title: "Quezon City Infrastructure Program — FY2027" },

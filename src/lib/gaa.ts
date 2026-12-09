@@ -69,23 +69,36 @@ export function departmentShort(description: string): string {
   return /\(([^)]+)\)\s*$/.exec(description)?.[1] ?? description;
 }
 
-const cache = new Map<string, Promise<GaaResult>>();
+const cache = new Map<string, { promise: Promise<GaaResult>; ts: number }>();
+const GAA_CACHE_TTL_MS = 5 * 60 * 1000;
 
 /** Memoised per API host and places in the browser, so reopening the page does not search again. */
 export function loadGaa(client: Client, config: PortalConfig, onProgress?: (done: number, total: number) => void): Promise<GaaResult> {
   const key = JSON.stringify([client.base, config.scope.places ?? [], config.scope.exclude ?? []]);
   // A module-level in-flight promise belongs to the server request that created
   // it. Server renders must start their own work rather than await that promise.
+  // Browser entry expires after 5 minutes (mirrors the API client TTL) so a
+  // later refetch really re-runs instead of replaying the first result forever.
   const canCache = typeof window !== 'undefined';
   let hit = canCache ? cache.get(key) : undefined;
+  if (hit && Date.now() - hit.ts > GAA_CACHE_TTL_MS) {
+    cache.delete(key);
+    hit = undefined;
+  }
   if (!hit) {
-    hit = resolveGaa(client, config, onProgress);
+    const promise = resolveGaa(client, config, onProgress);
     if (canCache) {
-      hit.catch(() => cache.delete(key));
-      cache.set(key, hit);
+      const entry = { promise, ts: Date.now() };
+      promise.catch(() => {
+        if (cache.get(key) === entry) cache.delete(key);
+      });
+      cache.set(key, entry);
+      hit = entry;
+    } else {
+      return promise;
     }
   }
-  return hit;
+  return hit.promise;
 }
 
 export async function resolveGaa(client: Client, config: PortalConfig, onProgress?: (done: number, total: number) => void): Promise<GaaResult> {

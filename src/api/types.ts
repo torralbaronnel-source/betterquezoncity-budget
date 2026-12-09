@@ -356,7 +356,7 @@ export interface NepRollupRow {
   amount: number;
   base_amount: number;
   delta: number;
-  pct: number;
+  pct: number | null;
 }
 
 export interface NepDepartmentRow {
@@ -366,11 +366,11 @@ export interface NepDepartmentRow {
   amount: number;
   base_amount: number;
   delta: number;
-  pct: number;
+  pct: number | null;
 }
 
 export interface NepOverview {
-  national: { line_items: number; amount: number; base_amount: number; delta: number; pct: number };
+  national: { line_items: number; amount: number; base_amount: number; delta: number; pct: number | null };
   departments: NepDepartmentRow[];
   regions?: NepRollupRow[];
 }
