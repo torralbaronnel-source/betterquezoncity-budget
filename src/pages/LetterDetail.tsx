@@ -6,10 +6,11 @@ import { PageHead } from '../components/Chrome';
 import { phpFull } from '../lib/format';
 import { usePortal } from '../lib/portal-context';
 import {
-  composeLetterHtml,
-  composeLetterText,
+  composeLetter,
   letterDownloadName,
+  letterHtml,
   letterSlug,
+  letterText,
   type LetterInput,
   type LetterRowIn,
 } from '../lib/letter';
@@ -149,8 +150,10 @@ function LetterBody({
       adjusted,
       dropped,
       portalUrl: portalUrl || 'https://quezon-city-budget.lovable.app',
+      slug,
     };
-    return { text: composeLetterText(input), html: composeLetterHtml(input), figures, officeNames: printedNames };
+    const doc = composeLetter(input);
+    return { text: letterText(doc), html: letterHtml(doc), figures, officeNames: printedNames };
   }, [card, cards, scope, portalUrl, recipients]);
 
   const download = () => {
