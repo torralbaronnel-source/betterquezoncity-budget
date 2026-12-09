@@ -9,6 +9,13 @@ import { usePortal } from '../lib/portal-context';
 import { projectKey } from '../lib/scope';
 import { reportHref } from '../lib/report';
 import { projectQueryOptions } from '../lib/queries';
+import {
+  SENATE,
+  SENATE_STATUS_LABELS,
+  senateForProject,
+  senatePdfUrl,
+  senateSnapshotDate,
+} from '../lib/senate';
 
 const VERSIONS: Version[] = ['nep', 'hgab2', 'hgab3', 'api'];
 const FALLBACK_VERSION_LABELS: Record<Version, string> = {
@@ -99,6 +106,40 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
                   </tr>
                 );
               })}
+              {(() => {
+                const senate = senateForProject(p.dataset, p.id);
+                if (!senate) {
+                  return SENATE.rows.some((r) => r.dataset === p.dataset) ? (
+                    <tr>
+                      <th scope="row">Senate Committee Report (Nov 2026)</th>
+                      <td className="muted" colSpan={2}>
+                        No matching QC line in the Senate snapshot checked {senateSnapshotDate()}
+                      </td>
+                    </tr>
+                  ) : null;
+                }
+                const pdf = senatePdfUrl(p.dataset, senate.senate_page);
+                return (
+                  <tr>
+                    <th scope="row">
+                      Senate Committee Report (Nov 2026)
+                      <span className="muted"> — {SENATE_STATUS_LABELS[senate.status] ?? senate.status}</span>
+                    </th>
+                    <td className="num r" title={phpFull(senate.senate_php)}>
+                      {senate.senate_php === 0 ? '₱0' : phpFull(senate.senate_php)}
+                    </td>
+                    <td className="r">
+                      {pdf ? (
+                        <External href={pdf}>
+                          {senate.senate_page ? `Page ${senate.senate_page}` : 'Open the report'}
+                        </External>
+                      ) : (
+                        <span className="muted">—</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })()}
               <tr className="amounts-total">
                 <th scope="row">Change, House bill against the NEP</th>
                 <td className="num r">{phpDelta(p.delta_php)}</td>
