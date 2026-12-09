@@ -48,8 +48,8 @@ export default function SenateSection() {
         plenary and bicameral conference follows — so these are proposed amounts, compared
         per version, never added. Snapshot checked {senateSnapshotDate()}; full Senate
         analysis on{' '}
-        <a href="https://budget.bettergov.ph/senate/2027/overview" target="_blank" rel="noopener">
-          budget.bettergov.ph ↗
+        <a href="https://betterquezoncity.org/budget" target="_blank" rel="noopener">
+          betterquezoncity.org/budget ↗
         </a>
         .
       </p>
