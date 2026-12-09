@@ -141,6 +141,15 @@ export default function IndicatorsPage() {
                   the national indicator-by-region views are at <External href="https://budget.bettergov.ph/indicators">budget.bettergov.ph/indicators</External>.
                 </p>
               </section>
+
+              <section className="section" aria-labelledby="ind-cite-h">
+                <h2 id="ind-cite-h" className="section-h">What to cite, and how</h2>
+                <ul className="plain-list">
+                  <li><strong>Population:</strong> cite PSA (2024 POPCEN: 3,084,270) — barangay detail is on the main portal’s Statistics page.</li>
+                  <li><strong>Per-resident budget:</strong> cite the scope with the number (“infrastructure lines in the QC scope, per 2024 resident”) — never as the whole city budget.</li>
+                  <li><strong>Enacted totals:</strong> cite as “programs naming Quezon City” — a name-matched subset of the GAA, per year, never summed across years.</li>
+                </ul>
+              </section>
             </>
           );
         }}

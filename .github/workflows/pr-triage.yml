@@ -5,8 +5,11 @@ name: PR triage
 #                 forbids requesting a review from the PR author, and
 #                 CODEOWNERS below requests the same maintainer)
 #   Assignees  -> @torralbaronnel-source (yourself when you are the author)
-#   Labels     -> by title prefix (feat/fix/docs/sync) and changed paths;
-#                 missing labels are created on demand (see .github/labels.yml)
+#   Labels     -> by title prefix (feat/fix/docs/sync) and changed paths,
+#                 using the Better LGU taxonomy of jmacj/better-lgu-directory
+#                 (bug/enhancement/site/ci/docs; needs-verification on data
+#                 PRs — remove it once the figures/links are checked).
+#                 Missing labels are created on demand (see .github/labels.yml)
 # Projects/Milestone have no auto-link here — set them in the sidebar gear.
 #
 # Uses pull_request_target so it also runs (with a write token) on PRs
@@ -53,15 +56,25 @@ jobs:
               ? context.payload.pull_request.title
               : context.payload.issue.title) || '';
 
-            // Keep in sync with .github/labels.yml
+            // Keep in sync with .github/labels.yml. Names/colors/descriptions
+            // for bug, enhancement, site, ci, docs, needs-* and ready-for-*
+            // follow jmacj/better-lgu-directory (Better LGU), whose PRs use
+            // the same taxonomy; area:* labels are portal-specific.
             const LABELS = {
               'bug': { color: 'd73a4a', description: "Something isn't working" },
               'enhancement': { color: 'a2eeef', description: 'New feature or request' },
-              'documentation': { color: '0075ca', description: 'Improvements or additions to documentation' },
+              'site': { color: '5319e7', description: 'Quezon City Budget Portal website (components, pages, routes, styles)' },
+              'ci': { color: 'ededed', description: 'Workflows and repo automation' },
+              'docs': { color: '0075ca', description: 'Contributor guides and repository docs' },
+              'needs-verification': { color: 'fbca04', description: 'New links in this PR still need to be checked by a maintainer' },
+              'needs-changes': { color: 'e99695', description: 'Waiting on the contributor to update this PR' },
+              'needs-coordination': { color: 'f9d0c4', description: 'Contributor should coordinate with the already-registered maintainer' },
+              'blocked': { color: 'b60205', description: 'Waiting on something outside this repository' },
+              'stale': { color: 'bfbfbf', description: 'No activity — will be closed if it stays quiet' },
+              'ready-for-agent': { color: '0e8a16', description: 'Mechanical fix with an established pattern; safe for an agent to pick up' },
+              'ready-for-human': { color: 'd93f0b', description: 'Needs a maintainer decision or approval before an agent picks it up' },
               'area: data': { color: '1d76db', description: 'QC dataset and portal config (src/qc-data, portal.config.ts)' },
-              'area: api': { color: 'fbca04', description: 'BetterGov Budget API integration (src/api, src/lib, src/hooks)' },
-              'area: ui': { color: 'c5def5', description: 'Components, pages, routes, styles' },
-              'area: ci': { color: 'c2e0c6', description: 'GitHub workflows and repo automation' },
+              'area: api': { color: 'c5def5', description: 'BetterGov Budget API integration (src/api, src/lib, src/hooks)' },
             };
 
             async function ensureLabel(name) {
@@ -83,8 +96,11 @@ jobs:
             // By title prefix (feat/fix/docs/sync branch + PR-title convention)
             if (/^(feat|feature|add)\b/i.test(title)) wanted.add('enhancement');
             else if (/^(fix|bugfix)\b/i.test(title)) wanted.add('bug');
-            if (/^(docs?|documentation)\b/i.test(title)) wanted.add('documentation');
-            if (/^sync\b/i.test(title)) wanted.add('area: data');
+            if (/^(docs?|documentation)\b/i.test(title)) wanted.add('docs');
+            if (/^sync\b/i.test(title)) {
+              wanted.add('area: data');
+              wanted.add('needs-verification');
+            }
 
             // By changed paths (PRs only)
             if (isPR) {
@@ -94,7 +110,12 @@ jobs:
               const names = files.map((f) => f.filename);
               const has = (pred) => names.some(pred);
               if (has((n) => n.startsWith('src/qc-data/')
-                || n === 'portal.config.ts')) wanted.add('area: data');
+                || n === 'portal.config.ts')) {
+                wanted.add('area: data');
+                // New/changed budget data: maintainer checks amounts and
+                // links against the API/official sources, then removes it.
+                wanted.add('needs-verification');
+              }
               if (has((n) => n.startsWith('src/api/')
                 || n.startsWith('src/lib/')
                 || n.startsWith('src/hooks/')
@@ -103,10 +124,16 @@ jobs:
                 || n.startsWith('src/pages/')
                 || n.startsWith('src/routes/')
                 || n.startsWith('src/styles/')
-                || n.startsWith('src/assets/'))) wanted.add('area: ui');
-              if (has((n) => n.startsWith('.github/'))) wanted.add('area: ci');
-              if (has((n) => n.toLowerCase().endsWith('.md'))) wanted.add('documentation');
+                || n.startsWith('src/assets/'))) wanted.add('site');
+              if (has((n) => n.startsWith('.github/'))) wanted.add('ci');
+              if (has((n) => n.toLowerCase().endsWith('.md'))) wanted.add('docs');
             }
+
+            // Create any missing labels from the full taxonomy (including
+            // manual ones like needs-changes/blocked) so they exist in the
+            // repo and can be picked from the sidebar gear. Only the
+            // `wanted` set below is auto-applied.
+            for (const name of Object.keys(LABELS)) await ensureLabel(name);
 
             if (wanted.size) {
               for (const name of wanted) await ensureLabel(name);

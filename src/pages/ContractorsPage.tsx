@@ -40,13 +40,17 @@ export default function ContractorsPage() {
       </section>
 
       <section className="section" aria-labelledby="con-here-h">
-        <h2 id="con-here-h" className="section-h">What this portal can say</h2>
+        <h2 id="con-here-h" className="section-h">What this portal can say — and how to find the builder</h2>
         <p className="section-lede">
           Which office carries each project, what it was allotted in each version, and the page of the published document
-          behind the amount — the <Link to="/infrastructure">infrastructure pages</Link> and the{' '}
-          <Link to="/explore">explore breakdowns</Link>. When a contractor field enters the Budget API, this page becomes
-          a ranking; until then it stays a pointer.
+          behind the amount. To find who built a specific Quezon City project:
         </p>
+        <ol className="plain-list numbered-list">
+          <li>Find the project and its DPWH office here — the <Link to="/infrastructure">infrastructure pages</Link> list each line with its office and amounts.</li>
+          <li>Search the same title or office in the <External href="https://betterquezoncity.org/procurement">PhilGEPS awards on the main portal</External>.</li>
+          <li>Cross-check the awarded amount against the allotment and source page here before citing either.</li>
+        </ol>
+        <p className="fine">When a contractor field enters the Budget API, this page becomes a ranking; until then it stays a pointer.</p>
       </section>
     </main>
   );

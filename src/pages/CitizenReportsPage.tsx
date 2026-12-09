@@ -87,6 +87,15 @@ export default function CitizenReportsPage() {
         </div>
       </section>
 
+      <section className="section" aria-labelledby="cr-vet-h">
+        <h2 id="cr-vet-h" className="section-h">Vet a citizen report in three checks</h2>
+        <ol className="plain-list numbered-list">
+          <li><strong>Find its documents.</strong> A usable analysis names the NEP, House bill or GAA it reads — and the page behind each figure.</li>
+          <li><strong>Check its date and stage.</strong> Committee-report and second-reading amounts are proposals; enacted GAA figures are law. Mixing stages silently is the commonest error.</li>
+          <li><strong>Spot-check one figure.</strong> Pick its largest claim and re-ask it here — project pages link the source PDF page for every amount.</li>
+        </ol>
+      </section>
+
       <section className="section" aria-labelledby="cr-own-h">
         <h2 id="cr-own-h" className="section-h">Published your own analysis?</h2>
         <p className="section-lede">
