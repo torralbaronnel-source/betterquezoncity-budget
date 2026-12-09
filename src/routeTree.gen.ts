@@ -29,6 +29,7 @@ import { Route as LetterRouteImport } from './routes/letter'
 import { Route as MethodologyRouteImport } from './routes/methodology'
 import { Route as NepRouteImport } from './routes/nep'
 import { Route as RedflagsRouteImport } from './routes/redflags'
+import { Route as ReviewRouteImport } from './routes/review'
 import { Route as SenateRouteImport } from './routes/senate'
 import { Route as SourcesRouteImport } from './routes/sources'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -142,6 +143,11 @@ const RedflagsRoute = RedflagsRouteImport.update({
   path: '/redflags',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReviewRoute = ReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SenateRoute = SenateRouteImport.update({
   id: '/senate',
   path: '/senate',
@@ -225,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/methodology': typeof MethodologyRoute
   '/nep': typeof NepRoute
   '/redflags': typeof RedflagsRoute
+  '/review': typeof ReviewRoute
   '/senate': typeof SenateRoute
   '/sources': typeof SourcesRoute
   '/terms': typeof TermsRoute
@@ -256,6 +263,7 @@ export interface FileRoutesByTo {
   '/methodology': typeof MethodologyRoute
   '/nep': typeof NepRoute
   '/redflags': typeof RedflagsRoute
+  '/review': typeof ReviewRoute
   '/senate': typeof SenateRoute
   '/sources': typeof SourcesRoute
   '/terms': typeof TermsRoute
@@ -291,6 +299,7 @@ export interface FileRoutesById {
   '/methodology': typeof MethodologyRoute
   '/nep': typeof NepRoute
   '/redflags': typeof RedflagsRoute
+  '/review': typeof ReviewRoute
   '/senate': typeof SenateRoute
   '/sources': typeof SourcesRoute
   '/terms': typeof TermsRoute
@@ -327,6 +336,7 @@ export interface FileRouteTypes {
     | '/methodology'
     | '/nep'
     | '/redflags'
+    | '/review'
     | '/senate'
     | '/sources'
     | '/terms'
@@ -358,6 +368,7 @@ export interface FileRouteTypes {
     | '/methodology'
     | '/nep'
     | '/redflags'
+    | '/review'
     | '/senate'
     | '/sources'
     | '/terms'
@@ -392,6 +403,7 @@ export interface FileRouteTypes {
     | '/methodology'
     | '/nep'
     | '/redflags'
+    | '/review'
     | '/senate'
     | '/sources'
     | '/terms'
@@ -427,6 +439,7 @@ export interface RootRouteChildren {
   MethodologyRoute: typeof MethodologyRoute
   NepRoute: typeof NepRoute
   RedflagsRoute: typeof RedflagsRoute
+  ReviewRoute: typeof ReviewRoute
   SenateRoute: typeof SenateRoute
   SourcesRoute: typeof SourcesRoute
   TermsRoute: typeof TermsRoute
@@ -573,6 +586,13 @@ declare module '@tanstack/react-router' {
       path: '/redflags'
       fullPath: '/redflags'
       preLoaderRoute: typeof RedflagsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/review': {
+      id: '/review'
+      path: '/review'
+      fullPath: '/review'
+      preLoaderRoute: typeof ReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/senate': {
@@ -736,6 +756,7 @@ const rootRouteChildren: RootRouteChildren = {
   MethodologyRoute: MethodologyRoute,
   NepRoute: NepRoute,
   RedflagsRoute: RedflagsRoute,
+  ReviewRoute: ReviewRoute,
   SenateRoute: SenateRoute,
   SourcesRoute: SourcesRoute,
   TermsRoute: TermsRoute,

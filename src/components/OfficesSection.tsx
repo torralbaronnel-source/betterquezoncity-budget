@@ -228,6 +228,7 @@ function District({ row }: { row: DistrictRow }) {
         </p>
         <p className="odistrict-links small">
           {rep?.bills_url && <External href={rep.bills_url}>Bills</External>}
+          <Link to="/review" search={{ district: row.label }}>Review projects</Link>
           <Link to="/letter/$slug" params={{ slug: letterSlug(row.id) }}>Write a letter</Link>
           {row.card && <External href={row.card.url}>District page</External>}
           {row.alsoServedBy.length > 0 && <span className="muted">also served by {row.alsoServedBy.join(', ')}</span>}

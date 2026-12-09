@@ -602,3 +602,25 @@ code { font-family: var(--font-mono); font-size: 0.9em; background: var(--paper-
 /* Horizontal share bars for the Explore breakdowns (widths are data-derived). */
 .hbar { display: inline-block; width: 110px; height: 8px; background: var(--rule-soft); vertical-align: middle; }
 .hbar i { display: block; height: 100%; background: var(--accent); }
+
+/* ---------- Reviewer (/review) ---------- */
+.review-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.review-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--rule-soft);
+  padding: 10px 8px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+}
+.review-row:hover { background: var(--paper-2); }
+.review-row.active { background: var(--accent-soft); }
+.review-panel { position: sticky; top: 16px; }
+@media (max-width: 900px) {
+  .review-layout { grid-template-columns: 1fr; }
+  .review-panel { position: static; }
+}
