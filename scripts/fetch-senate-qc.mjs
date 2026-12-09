@@ -5,7 +5,7 @@
  * budget-assets host. This script downloads them, keeps only QC-scoped rows
  * (the two QC district engineering offices, plus whole-word "Quezon City"
  * titles in NCR/no-region rows — the same scope rule as portal.config.ts),
- * and writes public/qc-data/qc-senate-2027.json, imported by src/lib/senate.ts.
+ * and writes src/qc-data/qc-senate-2027.json, imported by src/lib/senate.ts.
  *
  * Runs as part of `prebuild`. On network failure it keeps the committed
  * snapshot (warning) so builds never break offline; with no snapshot at all
@@ -18,7 +18,7 @@ import { asyncBufferFromUrl, parquetReadObjects } from 'hyparquet';
 import { compressors } from 'hyparquet-compressors';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const outPath = join(root, 'public', 'qc-data', 'qc-senate-2027.json');
+const outPath = join(root, 'src', 'qc-data', 'qc-senate-2027.json');
 
 const QC_OFFICES = [
   'Quezon City 1st District Engineering Office',
@@ -83,4 +83,4 @@ const snapshot = {
   rows,
 };
 writeFileSync(outPath, JSON.stringify(snapshot));
-console.log(`senate snapshot: wrote ${rows.length} QC rows -> public/qc-data/qc-senate-2027.json`);
+console.log(`senate snapshot: wrote ${rows.length} QC rows -> src/qc-data/qc-senate-2027.json`);

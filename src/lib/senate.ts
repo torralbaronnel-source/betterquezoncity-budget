@@ -1,4 +1,4 @@
-import snapshot from '../../public/qc-data/qc-senate-2027.json';
+import snapshot from '../qc-data/qc-senate-2027.json';
 
 /**
  * Senate Committee Report FY2027 lines for the Quezon City scope, snapshotted
