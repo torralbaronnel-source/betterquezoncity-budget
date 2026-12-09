@@ -1,0 +1,27 @@
+# Labels auto-created (if missing) and applied by
+# .github/workflows/pr-triage.yml on every new PR/issue.
+# Keep in sync with the LABELS map in that workflow.
+- name: bug
+  color: "d73a4a"
+  description: "Something isn't working"
+- name: enhancement
+  color: "a2eeef"
+  description: "New feature or request"
+- name: documentation
+  color: "0075ca"
+  description: "Improvements or additions to documentation"
+- name: "area: data"
+  color: "1d76db"
+  description: "QC dataset and portal config (src/qc-data, portal.config.ts)"
+- name: "area: api"
+  color: "fbca04"
+  description: "BetterGov Budget API integration (src/api, src/lib, src/hooks)"
+- name: "area: ui"
+  color: "c5def5"
+  description: "Components, pages, routes, styles"
+- name: "area: ci"
+  color: "c2e0c6"
+  description: "GitHub workflows and repo automation"
+# GitHub defaults, kept for reference (created by GitHub, not the
+# workflow): duplicate, good first issue, help wanted, invalid,
+# question, wontfix, accessibility.

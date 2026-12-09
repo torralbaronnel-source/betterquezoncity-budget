@@ -14,15 +14,21 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as DistrictsRouteImport } from './routes/districts'
 import { Route as DocsRouteImport } from './routes/docs'
+import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as GaaRouteImport } from './routes/gaa'
 import { Route as GlossaryRouteImport } from './routes/glossary'
 import { Route as HearingsRouteImport } from './routes/hearings'
+import { Route as InfrastructureRouteImport } from './routes/infrastructure'
+import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as LetterRouteImport } from './routes/letter'
 import { Route as MethodologyRouteImport } from './routes/methodology'
+import { Route as RedflagsRouteImport } from './routes/redflags'
 import { Route as SenateRouteImport } from './routes/senate'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as HearingsIndexRouteImport } from './routes/hearings/index'
+import { Route as InfrastructureIndexRouteImport } from './routes/infrastructure/index'
+import { Route as InfrastructureDatasetRouteImport } from './routes/infrastructure/$dataset'
 import { Route as LetterIndexRouteImport } from './routes/letter/index'
 import { Route as LetterSlugRouteImport } from './routes/letter/$slug'
 import { Route as HearingsVideoIdTopicIndexRouteImport } from './routes/hearings/$videoId/$topicIndex'
@@ -53,6 +59,11 @@ const DocsRoute = DocsRouteImport.update({
   path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExploreRoute = ExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GaaRoute = GaaRouteImport.update({
   id: '/gaa',
   path: '/gaa',
@@ -66,6 +77,16 @@ const GlossaryRoute = GlossaryRouteImport.update({
 const HearingsRoute = HearingsRouteImport.update({
   id: '/hearings',
   path: '/hearings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfrastructureRoute = InfrastructureRouteImport.update({
+  id: '/infrastructure',
+  path: '/infrastructure',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeaderboardRoute = LeaderboardRouteImport.update({
+  id: '/leaderboard',
+  path: '/leaderboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LearnRoute = LearnRouteImport.update({
@@ -83,6 +104,11 @@ const MethodologyRoute = MethodologyRouteImport.update({
   path: '/methodology',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RedflagsRoute = RedflagsRouteImport.update({
+  id: '/redflags',
+  path: '/redflags',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SenateRoute = SenateRouteImport.update({
   id: '/senate',
   path: '/senate',
@@ -97,6 +123,16 @@ const HearingsIndexRoute = HearingsIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => HearingsRoute,
+} as any)
+const InfrastructureIndexRoute = InfrastructureIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => InfrastructureRoute,
+} as any)
+const InfrastructureDatasetRoute = InfrastructureDatasetRouteImport.update({
+  id: '/$dataset',
+  path: '/$dataset',
+  getParentRoute: () => InfrastructureRoute,
 } as any)
 const LetterIndexRoute = LetterIndexRouteImport.update({
   id: '/',
@@ -126,16 +162,22 @@ export interface FileRoutesByFullPath {
   '/disclaimer': typeof DisclaimerRoute
   '/districts': typeof DistrictsRoute
   '/docs': typeof DocsRoute
+  '/explore': typeof ExploreRoute
   '/gaa': typeof GaaRoute
   '/glossary': typeof GlossaryRoute
   '/hearings': typeof HearingsRouteWithChildren
+  '/infrastructure': typeof InfrastructureRouteWithChildren
+  '/leaderboard': typeof LeaderboardRoute
   '/learn': typeof LearnRoute
   '/letter': typeof LetterRouteWithChildren
   '/methodology': typeof MethodologyRoute
+  '/redflags': typeof RedflagsRoute
   '/senate': typeof SenateRoute
   '/terms': typeof TermsRoute
+  '/infrastructure/$dataset': typeof InfrastructureDatasetRoute
   '/letter/$slug': typeof LetterSlugRoute
   '/hearings/': typeof HearingsIndexRoute
+  '/infrastructure/': typeof InfrastructureIndexRoute
   '/letter/': typeof LetterIndexRoute
   '/hearings/$videoId/$topicIndex': typeof HearingsVideoIdTopicIndexRoute
   '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
@@ -146,14 +188,19 @@ export interface FileRoutesByTo {
   '/disclaimer': typeof DisclaimerRoute
   '/districts': typeof DistrictsRoute
   '/docs': typeof DocsRoute
+  '/explore': typeof ExploreRoute
   '/gaa': typeof GaaRoute
   '/glossary': typeof GlossaryRoute
+  '/leaderboard': typeof LeaderboardRoute
   '/learn': typeof LearnRoute
   '/methodology': typeof MethodologyRoute
+  '/redflags': typeof RedflagsRoute
   '/senate': typeof SenateRoute
   '/terms': typeof TermsRoute
+  '/infrastructure/$dataset': typeof InfrastructureDatasetRoute
   '/letter/$slug': typeof LetterSlugRoute
   '/hearings': typeof HearingsIndexRoute
+  '/infrastructure': typeof InfrastructureIndexRoute
   '/letter': typeof LetterIndexRoute
   '/hearings/$videoId/$topicIndex': typeof HearingsVideoIdTopicIndexRoute
   '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
@@ -165,16 +212,22 @@ export interface FileRoutesById {
   '/disclaimer': typeof DisclaimerRoute
   '/districts': typeof DistrictsRoute
   '/docs': typeof DocsRoute
+  '/explore': typeof ExploreRoute
   '/gaa': typeof GaaRoute
   '/glossary': typeof GlossaryRoute
   '/hearings': typeof HearingsRouteWithChildren
+  '/infrastructure': typeof InfrastructureRouteWithChildren
+  '/leaderboard': typeof LeaderboardRoute
   '/learn': typeof LearnRoute
   '/letter': typeof LetterRouteWithChildren
   '/methodology': typeof MethodologyRoute
+  '/redflags': typeof RedflagsRoute
   '/senate': typeof SenateRoute
   '/terms': typeof TermsRoute
+  '/infrastructure/$dataset': typeof InfrastructureDatasetRoute
   '/letter/$slug': typeof LetterSlugRoute
   '/hearings/': typeof HearingsIndexRoute
+  '/infrastructure/': typeof InfrastructureIndexRoute
   '/letter/': typeof LetterIndexRoute
   '/hearings/$videoId/$topicIndex': typeof HearingsVideoIdTopicIndexRoute
   '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
@@ -187,16 +240,22 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/districts'
     | '/docs'
+    | '/explore'
     | '/gaa'
     | '/glossary'
     | '/hearings'
+    | '/infrastructure'
+    | '/leaderboard'
     | '/learn'
     | '/letter'
     | '/methodology'
+    | '/redflags'
     | '/senate'
     | '/terms'
+    | '/infrastructure/$dataset'
     | '/letter/$slug'
     | '/hearings/'
+    | '/infrastructure/'
     | '/letter/'
     | '/hearings/$videoId/$topicIndex'
     | '/projects/$dataset/$id'
@@ -207,14 +266,19 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/districts'
     | '/docs'
+    | '/explore'
     | '/gaa'
     | '/glossary'
+    | '/leaderboard'
     | '/learn'
     | '/methodology'
+    | '/redflags'
     | '/senate'
     | '/terms'
+    | '/infrastructure/$dataset'
     | '/letter/$slug'
     | '/hearings'
+    | '/infrastructure'
     | '/letter'
     | '/hearings/$videoId/$topicIndex'
     | '/projects/$dataset/$id'
@@ -225,16 +289,22 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/districts'
     | '/docs'
+    | '/explore'
     | '/gaa'
     | '/glossary'
     | '/hearings'
+    | '/infrastructure'
+    | '/leaderboard'
     | '/learn'
     | '/letter'
     | '/methodology'
+    | '/redflags'
     | '/senate'
     | '/terms'
+    | '/infrastructure/$dataset'
     | '/letter/$slug'
     | '/hearings/'
+    | '/infrastructure/'
     | '/letter/'
     | '/hearings/$videoId/$topicIndex'
     | '/projects/$dataset/$id'
@@ -246,12 +316,16 @@ export interface RootRouteChildren {
   DisclaimerRoute: typeof DisclaimerRoute
   DistrictsRoute: typeof DistrictsRoute
   DocsRoute: typeof DocsRoute
+  ExploreRoute: typeof ExploreRoute
   GaaRoute: typeof GaaRoute
   GlossaryRoute: typeof GlossaryRoute
   HearingsRoute: typeof HearingsRouteWithChildren
+  InfrastructureRoute: typeof InfrastructureRouteWithChildren
+  LeaderboardRoute: typeof LeaderboardRoute
   LearnRoute: typeof LearnRoute
   LetterRoute: typeof LetterRouteWithChildren
   MethodologyRoute: typeof MethodologyRoute
+  RedflagsRoute: typeof RedflagsRoute
   SenateRoute: typeof SenateRoute
   TermsRoute: typeof TermsRoute
   ProjectsDatasetIdRoute: typeof ProjectsDatasetIdRoute
@@ -294,6 +368,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/explore': {
+      id: '/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gaa': {
       id: '/gaa'
       path: '/gaa'
@@ -313,6 +394,20 @@ declare module '@tanstack/react-router' {
       path: '/hearings'
       fullPath: '/hearings'
       preLoaderRoute: typeof HearingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/infrastructure': {
+      id: '/infrastructure'
+      path: '/infrastructure'
+      fullPath: '/infrastructure'
+      preLoaderRoute: typeof InfrastructureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leaderboard': {
+      id: '/leaderboard'
+      path: '/leaderboard'
+      fullPath: '/leaderboard'
+      preLoaderRoute: typeof LeaderboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/learn': {
@@ -336,6 +431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MethodologyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/redflags': {
+      id: '/redflags'
+      path: '/redflags'
+      fullPath: '/redflags'
+      preLoaderRoute: typeof RedflagsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/senate': {
       id: '/senate'
       path: '/senate'
@@ -356,6 +458,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/hearings/'
       preLoaderRoute: typeof HearingsIndexRouteImport
       parentRoute: typeof HearingsRoute
+    }
+    '/infrastructure/': {
+      id: '/infrastructure/'
+      path: '/'
+      fullPath: '/infrastructure/'
+      preLoaderRoute: typeof InfrastructureIndexRouteImport
+      parentRoute: typeof InfrastructureRoute
+    }
+    '/infrastructure/$dataset': {
+      id: '/infrastructure/$dataset'
+      path: '/$dataset'
+      fullPath: '/infrastructure/$dataset'
+      preLoaderRoute: typeof InfrastructureDatasetRouteImport
+      parentRoute: typeof InfrastructureRoute
     }
     '/letter/': {
       id: '/letter/'
@@ -402,6 +518,20 @@ const HearingsRouteWithChildren = HearingsRoute._addFileChildren(
   HearingsRouteChildren,
 )
 
+interface InfrastructureRouteChildren {
+  InfrastructureDatasetRoute: typeof InfrastructureDatasetRoute
+  InfrastructureIndexRoute: typeof InfrastructureIndexRoute
+}
+
+const InfrastructureRouteChildren: InfrastructureRouteChildren = {
+  InfrastructureDatasetRoute: InfrastructureDatasetRoute,
+  InfrastructureIndexRoute: InfrastructureIndexRoute,
+}
+
+const InfrastructureRouteWithChildren = InfrastructureRoute._addFileChildren(
+  InfrastructureRouteChildren,
+)
+
 interface LetterRouteChildren {
   LetterSlugRoute: typeof LetterSlugRoute
   LetterIndexRoute: typeof LetterIndexRoute
@@ -421,12 +551,16 @@ const rootRouteChildren: RootRouteChildren = {
   DisclaimerRoute: DisclaimerRoute,
   DistrictsRoute: DistrictsRoute,
   DocsRoute: DocsRoute,
+  ExploreRoute: ExploreRoute,
   GaaRoute: GaaRoute,
   GlossaryRoute: GlossaryRoute,
   HearingsRoute: HearingsRouteWithChildren,
+  InfrastructureRoute: InfrastructureRouteWithChildren,
+  LeaderboardRoute: LeaderboardRoute,
   LearnRoute: LearnRoute,
   LetterRoute: LetterRouteWithChildren,
   MethodologyRoute: MethodologyRoute,
+  RedflagsRoute: RedflagsRoute,
   SenateRoute: SenateRoute,
   TermsRoute: TermsRoute,
   ProjectsDatasetIdRoute: ProjectsDatasetIdRoute,

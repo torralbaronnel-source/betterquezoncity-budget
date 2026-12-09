@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from '@tanstack/react-router';
 import type { BridgeGroup, Disclaimer } from '../api/types';
 import type { Async } from '../lib/portal-context';
 import { usePortal } from '../lib/portal-context';
@@ -80,5 +81,14 @@ export function External({ href, children }: { href: string; children: ReactNode
     <a href={href} target="_blank" rel="noopener">
       {children} <span aria-hidden="true">↗</span>
     </a>
+  );
+}
+
+/** Internal link to a project page, the pattern every board table uses. */
+export function ProjectLink({ dataset, id, children }: { dataset: string; id: string; children: ReactNode }) {
+  return (
+    <Link to={`/projects/${dataset}/${encodeURIComponent(id)}`} className="project-title">
+      {children}
+    </Link>
   );
 }

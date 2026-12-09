@@ -12,6 +12,9 @@ const NAV = [
   { to: '/', hash: '', label: '2027 projects' },
   { to: '/', hash: '#offices', label: 'Offices and districts' },
   { to: '/senate', hash: '', label: 'Senate 2027' },
+  { to: '/infrastructure', hash: '', label: 'Infrastructure' },
+  { to: '/explore', hash: '', label: 'Explore' },
+  { to: '/leaderboard', hash: '', label: 'Leaderboards' },
   { to: '/gaa', hash: '', label: 'Budgets 2020–2026' },
   { to: '/hearings', hash: '', label: 'Hearings' },
   { to: '/letter', hash: '', label: 'Write a letter' },
@@ -123,7 +126,9 @@ export function Footer() {
             <span className="label">Reference</span>
             <span>
               <Link to="/methodology">Methodology</Link> · <Link to="/glossary">Glossary</Link> ·{' '}
-              <Link to="/learn">Learn</Link> · <Link to="/docs">API docs</Link> ·{' '}
+              <Link to="/learn">Learn</Link> · <Link to="/explore">Explore</Link> ·{' '}
+              <Link to="/leaderboard">Leaderboards</Link> · <Link to="/redflags">Red flags</Link> ·{' '}
+              <Link to="/docs">API docs</Link> ·{' '}
               <Link to="/disclaimer">Disclaimer</Link> · <Link to="/terms">Terms</Link>
             </span>
           </li>
