@@ -38,6 +38,7 @@ const NAV: NavItem[] = [
   {
     label: 'Analysis',
     children: [
+      { to: '/review', label: 'Review your district’s projects' },
       { to: '/leaderboard', label: 'Leaderboards' },
       { to: '/redflags', label: 'Red flags — check first' },
       { to: '/bills', label: "QC representatives' bills (BatasWatch)" },
