@@ -76,6 +76,38 @@ export default function HearingTopic() {
             </p>
           </PageHead>
 
+          {/^[\w-]{6,20}$/.test(videoId) && (
+            <section className="section" aria-labelledby="panoorin">
+              <h2 id="panoorin" className="section-h">Panoorin ang hearing</h2>
+              <p className="muted">
+                Kung may mali sa spelling o sa buod ng transcript, pakinggan dito ang aktwal
+                na audio at video. Nagsisimula ang player sa simula ng topic na ito.
+              </p>
+              <iframe
+                className="hearing-video"
+                src={`https://www.youtube-nocookie.com/embed/${videoId}?rel=0${
+                  topic.firstSeconds != null ? `&start=${topic.firstSeconds}` : ''
+                }`}
+                title={`FY2027 budget hearing video — ${topic.topic}`}
+                loading="lazy"
+                allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+              <p className="muted">
+                <a
+                  href={`https://www.youtube.com/watch?v=${videoId}${
+                    topic.firstSeconds != null ? `&t=${topic.firstSeconds}s` : ''
+                  }`}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Open on YouTube ↗
+                </a>
+              </p>
+            </section>
+          )}
+
           <section className="section" aria-labelledby="sa-madaling-salita">
             <h2 id="sa-madaling-salita" className="section-h">Sa madaling salita</h2>
             {topic.summary && <p>{topic.summary}</p>}
