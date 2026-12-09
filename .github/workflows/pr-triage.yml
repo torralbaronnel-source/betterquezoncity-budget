@@ -1,0 +1,141 @@
+name: PR triage
+
+# Auto-fills the PR/issue sidebar on open:
+#   Reviewers  -> @torralbaronnel-source (PRs from anyone else; GitHub
+#                 forbids requesting a review from the PR author, and
+#                 CODEOWNERS below requests the same maintainer)
+#   Assignees  -> @torralbaronnel-source (yourself when you are the author)
+#   Labels     -> by title prefix (feat/fix/docs/sync) and changed paths;
+#                 missing labels are created on demand (see .github/labels.yml)
+# Projects/Milestone have no auto-link here — set them in the sidebar gear.
+#
+# Uses pull_request_target so it also runs (with a write token) on PRs
+# opened from forks. Safe: this workflow never checks out or executes
+# PR code — it only calls the GitHub API. It starts working once this
+# file is on `main`.
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: pr-triage-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  triage:
+    name: reviewers, assignee, labels
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          MAINTAINER: torralbaronnel-source
+        with:
+          script: |
+            const MAINTAINER = process.env.MAINTAINER;
+            const { owner, repo } = context.repo;
+            const isPR = Boolean(context.payload.pull_request);
+            const number = isPR
+              ? context.payload.pull_request.number
+              : context.payload.issue.number;
+            const author = (isPR
+              ? context.payload.pull_request.user
+              : context.payload.issue.user).login;
+            const title = (isPR
+              ? context.payload.pull_request.title
+              : context.payload.issue.title) || '';
+
+            // Keep in sync with .github/labels.yml
+            const LABELS = {
+              'bug': { color: 'd73a4a', description: "Something isn't working" },
+              'enhancement': { color: 'a2eeef', description: 'New feature or request' },
+              'documentation': { color: '0075ca', description: 'Improvements or additions to documentation' },
+              'area: data': { color: '1d76db', description: 'QC dataset and portal config (src/qc-data, portal.config.ts)' },
+              'area: api': { color: 'fbca04', description: 'BetterGov Budget API integration (src/api, src/lib, src/hooks)' },
+              'area: ui': { color: 'c5def5', description: 'Components, pages, routes, styles' },
+              'area: ci': { color: 'c2e0c6', description: 'GitHub workflows and repo automation' },
+            };
+
+            async function ensureLabel(name) {
+              const def = LABELS[name];
+              if (!def) return;
+              try {
+                await github.rest.issues.getLabel({ owner, repo, name });
+              } catch (err) {
+                if (err.status !== 404) throw err;
+                await github.rest.issues.createLabel({
+                  owner, repo, name, color: def.color, description: def.description,
+                });
+                core.info(`Created label "${name}".`);
+              }
+            }
+
+            const wanted = new Set();
+
+            // By title prefix (feat/fix/docs/sync branch + PR-title convention)
+            if (/^(feat|feature|add)\b/i.test(title)) wanted.add('enhancement');
+            else if (/^(fix|bugfix)\b/i.test(title)) wanted.add('bug');
+            if (/^(docs?|documentation)\b/i.test(title)) wanted.add('documentation');
+            if (/^sync\b/i.test(title)) wanted.add('area: data');
+
+            // By changed paths (PRs only)
+            if (isPR) {
+              const files = await github.paginate(github.rest.pulls.listFiles, {
+                owner, repo, pull_number: number, per_page: 100,
+              });
+              const names = files.map((f) => f.filename);
+              const has = (pred) => names.some(pred);
+              if (has((n) => n.startsWith('src/qc-data/')
+                || n === 'portal.config.ts')) wanted.add('area: data');
+              if (has((n) => n.startsWith('src/api/')
+                || n.startsWith('src/lib/')
+                || n.startsWith('src/hooks/')
+                || n === 'src/config.ts')) wanted.add('area: api');
+              if (has((n) => n.startsWith('src/components/')
+                || n.startsWith('src/pages/')
+                || n.startsWith('src/routes/')
+                || n.startsWith('src/styles/')
+                || n.startsWith('src/assets/'))) wanted.add('area: ui');
+              if (has((n) => n.startsWith('.github/'))) wanted.add('area: ci');
+              if (has((n) => n.toLowerCase().endsWith('.md'))) wanted.add('documentation');
+            }
+
+            if (wanted.size) {
+              for (const name of wanted) await ensureLabel(name);
+              await github.rest.issues.addLabels({
+                owner, repo, issue_number: number, labels: [...wanted],
+              });
+              core.info(`Labels: ${[...wanted].join(', ')}`);
+            }
+
+            // Assignees sidebar: the maintainer — i.e. yourself when
+            // you are also the author ("assign yourself").
+            await github.rest.issues.addAssignees({
+              owner, repo, issue_number: number, assignees: [MAINTAINER],
+            });
+
+            // Reviewers sidebar: GitHub forbids requesting a review
+            // from the PR author, so this only fires on PRs from
+            // anyone else (CODEOWNERS requests the same reviewer).
+            if (isPR) {
+              if (author === MAINTAINER) {
+                core.info(`Author is ${MAINTAINER} — cannot request a review from the author.`);
+              } else {
+                try {
+                  await github.rest.pulls.requestReviewers({
+                    owner, repo, pull_number: number, reviewers: [MAINTAINER],
+                  });
+                  core.info(`Requested review from ${MAINTAINER}.`);
+                } catch (err) {
+                  core.warning(`Could not request review from ${MAINTAINER}: ${err.message}`);
+                }
+              }
+            }

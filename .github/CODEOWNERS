@@ -1,1 +1,17 @@
+# CODEOWNERS — @torralbaronnel-source is auto-requested as reviewer on
+# every PR that touches these paths (and is set as assignee by
+# .github/workflows/pr-triage.yml). GitHub cannot request a review from
+# the PR author, so on the maintainer's own PRs the reviewer stays empty
+# and the maintainer shows up as assignee instead ("assign yourself").
+
 * @torralbaronnel-source
+
+# Repo automation and build configuration
+/.github/ @torralbaronnel-source
+/package.json @torralbaronnel-source
+/bun.lock @torralbaronnel-source
+/vite.config.ts @torralbaronnel-source
+
+# Portal scope/config and QC dataset (amounts must stay API-verbatim)
+/portal.config.ts @torralbaronnel-source
+/src/qc-data/ @torralbaronnel-source
