@@ -4,7 +4,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Envelope, ProjectDetail, Version } from '../api/types';
 import { DATASET_KEYS, shortNameOf, type DatasetKey } from '../config';
 import { Disclaimers, External, ReasonTags, StatusChip } from '../components/Bits';
-import { phpDelta, phpFull } from '../lib/format';
+import { php, phpDelta, phpFull } from '../lib/format';
 import { usePortal } from '../lib/portal-context';
 import { projectKey } from '../lib/scope';
 import { reportHref } from '../lib/report';
@@ -99,7 +99,7 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
                 return (
                   <tr key={v}>
                     <th scope="row">{versionLabel(v)}</th>
-                    <td className="num r" title={phpFull(amount)}>{amount == null ? <span className="muted">not listed</span> : phpFull(amount)}</td>
+                    <td className="num r" title={phpFull(amount)}>{amount == null ? <span className="muted">not listed</span> : php(amount)}</td>
                     <td className="r">
                       {pdf ? <External href={pdf}>{page ? `Page ${page}` : 'Open the document'}</External> : <span className="muted">—</span>}
                     </td>
@@ -126,7 +126,7 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
                       <span className="muted"> — {SENATE_STATUS_LABELS[senate.status] ?? senate.status}</span>
                     </th>
                     <td className="num r" title={phpFull(senate.senate_php)}>
-                      {senate.senate_php === 0 ? '₱0' : phpFull(senate.senate_php)}
+                      {senate.senate_php === 0 ? '₱0' : php(senate.senate_php)}
                     </td>
                     <td className="r">
                       {pdf ? (
