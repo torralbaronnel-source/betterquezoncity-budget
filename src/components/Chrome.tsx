@@ -120,6 +120,14 @@ export function Footer() {
             </span>
           </li>
           <li>
+            <span className="label">Reference</span>
+            <span>
+              <Link to="/methodology">Methodology</Link> · <Link to="/glossary">Glossary</Link> ·{' '}
+              <Link to="/learn">Learn</Link> · <Link to="/docs">API docs</Link> ·{' '}
+              <Link to="/disclaimer">Disclaimer</Link> · <Link to="/terms">Terms</Link>
+            </span>
+          </li>
+          <li>
             <span className="label">Main portal</span>
             <a href="https://betterquezoncity.org" target="_blank" rel="noopener">Better Quezon City ↗</a>
           </li>
