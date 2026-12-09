@@ -41,7 +41,9 @@ Quezon City scope (offices, districts, place search) lives in
    enable it with `git config commit.template .gitmessage`).
 6. Push your branch to your fork and open a **pull request** against
    `main`. Fill in the PR template completely — especially data sources
-   and testing.
+   and testing. A maintainer (`@torralbaronnel-source`) reviews every
+   pull request, and contributions are merged only after maintainer
+   approval and passing CI (build, test, lint).
 
 ## Commit message template (push format)
 
