@@ -16,6 +16,7 @@ import { BRIDGE_GROUPS } from '../api/types';
 import { count, php, phpDelta, plural } from '../lib/format';
 import { usePortal } from '../lib/portal-context';
 import { qcRepBillsQueryOptions } from '../lib/juris';
+import { letterSlug } from '../lib/letter';
 import type { QueryReport, ScopedProject } from '../lib/scope';
 import { Await, External } from './Bits';
 
@@ -227,6 +228,7 @@ function District({ row }: { row: DistrictRow }) {
         </p>
         <p className="odistrict-links small">
           {rep?.bills_url && <External href={rep.bills_url}>Bills</External>}
+          <Link to={`/letter/${letterSlug(row.id)}`}>Write a letter</Link>
           {row.card && <External href={row.card.url}>District page</External>}
           {row.alsoServedBy.length > 0 && <span className="muted">also served by {row.alsoServedBy.join(', ')}</span>}
         </p>

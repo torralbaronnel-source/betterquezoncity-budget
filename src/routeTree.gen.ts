@@ -14,7 +14,10 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as DistrictsRouteImport } from './routes/districts'
 import { Route as GaaRouteImport } from './routes/gaa'
 import { Route as HearingsRouteImport } from './routes/hearings'
+import { Route as LetterRouteImport } from './routes/letter'
 import { Route as HearingsIndexRouteImport } from './routes/hearings/index'
+import { Route as LetterIndexRouteImport } from './routes/letter/index'
+import { Route as LetterSlugRouteImport } from './routes/letter/$slug'
 import { Route as HearingsVideoIdTopicIndexRouteImport } from './routes/hearings/$videoId/$topicIndex'
 import { Route as ProjectsDatasetIdRouteImport } from './routes/projects/$dataset/$id'
 
@@ -43,10 +46,25 @@ const HearingsRoute = HearingsRouteImport.update({
   path: '/hearings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LetterRoute = LetterRouteImport.update({
+  id: '/letter',
+  path: '/letter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HearingsIndexRoute = HearingsIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => HearingsRoute,
+} as any)
+const LetterIndexRoute = LetterIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LetterRoute,
+} as any)
+const LetterSlugRoute = LetterSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => LetterRoute,
 } as any)
 const HearingsVideoIdTopicIndexRoute =
   HearingsVideoIdTopicIndexRouteImport.update({
@@ -66,7 +84,10 @@ export interface FileRoutesByFullPath {
   '/districts': typeof DistrictsRoute
   '/gaa': typeof GaaRoute
   '/hearings': typeof HearingsRouteWithChildren
+  '/letter': typeof LetterRouteWithChildren
+  '/letter/$slug': typeof LetterSlugRoute
   '/hearings/': typeof HearingsIndexRoute
+  '/letter/': typeof LetterIndexRoute
   '/hearings/$videoId/$topicIndex': typeof HearingsVideoIdTopicIndexRoute
   '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
 }
@@ -75,7 +96,9 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/districts': typeof DistrictsRoute
   '/gaa': typeof GaaRoute
+  '/letter/$slug': typeof LetterSlugRoute
   '/hearings': typeof HearingsIndexRoute
+  '/letter': typeof LetterIndexRoute
   '/hearings/$videoId/$topicIndex': typeof HearingsVideoIdTopicIndexRoute
   '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
 }
@@ -86,7 +109,10 @@ export interface FileRoutesById {
   '/districts': typeof DistrictsRoute
   '/gaa': typeof GaaRoute
   '/hearings': typeof HearingsRouteWithChildren
+  '/letter': typeof LetterRouteWithChildren
+  '/letter/$slug': typeof LetterSlugRoute
   '/hearings/': typeof HearingsIndexRoute
+  '/letter/': typeof LetterIndexRoute
   '/hearings/$videoId/$topicIndex': typeof HearingsVideoIdTopicIndexRoute
   '/projects/$dataset/$id': typeof ProjectsDatasetIdRoute
 }
@@ -98,7 +124,10 @@ export interface FileRouteTypes {
     | '/districts'
     | '/gaa'
     | '/hearings'
+    | '/letter'
+    | '/letter/$slug'
     | '/hearings/'
+    | '/letter/'
     | '/hearings/$videoId/$topicIndex'
     | '/projects/$dataset/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -107,7 +136,9 @@ export interface FileRouteTypes {
     | '/about'
     | '/districts'
     | '/gaa'
+    | '/letter/$slug'
     | '/hearings'
+    | '/letter'
     | '/hearings/$videoId/$topicIndex'
     | '/projects/$dataset/$id'
   id:
@@ -117,7 +148,10 @@ export interface FileRouteTypes {
     | '/districts'
     | '/gaa'
     | '/hearings'
+    | '/letter'
+    | '/letter/$slug'
     | '/hearings/'
+    | '/letter/'
     | '/hearings/$videoId/$topicIndex'
     | '/projects/$dataset/$id'
   fileRoutesById: FileRoutesById
@@ -128,6 +162,7 @@ export interface RootRouteChildren {
   DistrictsRoute: typeof DistrictsRoute
   GaaRoute: typeof GaaRoute
   HearingsRoute: typeof HearingsRouteWithChildren
+  LetterRoute: typeof LetterRouteWithChildren
   ProjectsDatasetIdRoute: typeof ProjectsDatasetIdRoute
 }
 
@@ -168,12 +203,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HearingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/letter': {
+      id: '/letter'
+      path: '/letter'
+      fullPath: '/letter'
+      preLoaderRoute: typeof LetterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hearings/': {
       id: '/hearings/'
       path: '/'
       fullPath: '/hearings/'
       preLoaderRoute: typeof HearingsIndexRouteImport
       parentRoute: typeof HearingsRoute
+    }
+    '/letter/': {
+      id: '/letter/'
+      path: '/'
+      fullPath: '/letter/'
+      preLoaderRoute: typeof LetterIndexRouteImport
+      parentRoute: typeof LetterRoute
+    }
+    '/letter/$slug': {
+      id: '/letter/$slug'
+      path: '/$slug'
+      fullPath: '/letter/$slug'
+      preLoaderRoute: typeof LetterSlugRouteImport
+      parentRoute: typeof LetterRoute
     }
     '/hearings/$videoId/$topicIndex': {
       id: '/hearings/$videoId/$topicIndex'
@@ -206,12 +262,26 @@ const HearingsRouteWithChildren = HearingsRoute._addFileChildren(
   HearingsRouteChildren,
 )
 
+interface LetterRouteChildren {
+  LetterSlugRoute: typeof LetterSlugRoute
+  LetterIndexRoute: typeof LetterIndexRoute
+}
+
+const LetterRouteChildren: LetterRouteChildren = {
+  LetterSlugRoute: LetterSlugRoute,
+  LetterIndexRoute: LetterIndexRoute,
+}
+
+const LetterRouteWithChildren =
+  LetterRoute._addFileChildren(LetterRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   DistrictsRoute: DistrictsRoute,
   GaaRoute: GaaRoute,
   HearingsRoute: HearingsRouteWithChildren,
+  LetterRoute: LetterRouteWithChildren,
   ProjectsDatasetIdRoute: ProjectsDatasetIdRoute,
 }
 export const routeTree = rootRouteImport
