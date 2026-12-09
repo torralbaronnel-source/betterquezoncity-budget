@@ -1,0 +1,11 @@
+# <type>: <short imperative summary>
+#
+# Types: Add, Sync, Fix, Update, Remove, Docs
+# Examples:
+#   Add Quezon City budget portal to directory
+#   Enlarge masthead logo
+#
+# Optional body: what changed and why; name the data sources used.
+#
+# Optional footer:
+# Refs #<issue-or-pr>
