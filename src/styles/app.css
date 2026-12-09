@@ -548,3 +548,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; background: var(--paper-
   .list-head { flex-direction: column; align-items: flex-start; gap: 4px; }
   .field { flex: 1 1 100%; }
 }
+
+/* Horizontal share bars for the Explore breakdowns (widths are data-derived). */
+.hbar { display: inline-block; width: 110px; height: 8px; background: var(--rule-soft); vertical-align: middle; }
+.hbar i { display: block; height: 100%; background: var(--accent); }
