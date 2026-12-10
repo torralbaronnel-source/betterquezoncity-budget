@@ -34,7 +34,7 @@ import {
   type StoredReview,
 } from '../lib/review';
 import { summarise, type ScopedProject, type ScopeResult } from '../lib/scope';
-import { memberVerdictLabel, REVIEW_SNAPSHOT, reviewerForProject, reviewsSnapshotDate } from '../lib/reviews';
+import { fetchAllMemberStatuses, memberVerdictLabel, REVIEW_SNAPSHOT, reviewerForProject, reviewsSnapshotDate, type MemberReviewStatus } from '../lib/reviews';
 import { senatePdfUrl, senateForProject, senateRows } from '../lib/senate';
 import type { DistrictCard, Envelope } from '../api/types';
 
@@ -159,6 +159,34 @@ function ReviewList({
     return ok;
   };
 
+  // Full national member-status map (all DPWH projects), fetched lazily as a
+  // static asset; member lookups prefer it over the bundled QC snapshot.
+  const allStatusQuery = useQuery({
+    queryKey: ['reviews-status-all'],
+    queryFn: fetchAllMemberStatuses,
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    retry: 1,
+  });
+  const memberOf = (p: ScopedProject): MemberReviewStatus | null => {
+    const rv = reviewerForProject(p.dataset, p.id);
+    const full = rv && allStatusQuery.data ? allStatusQuery.data.data[rv.trace] : undefined;
+    return full ?? rv?.member ?? null;
+  };
+  const nationalTotals = useMemo(() => {
+    const data = allStatusQuery.data;
+    if (!data) return null;
+    const verdicts = { satisfactory: 0, needs_attention: 0, needs_immediate_attention: 0 };
+    for (const m of Object.values(data.data)) {
+      if (m.verdicts) {
+        verdicts.satisfactory += m.verdicts.satisfactory;
+        verdicts.needs_attention += m.verdicts.needs_attention;
+        verdicts.needs_immediate_attention += m.verdicts.needs_immediate_attention;
+      }
+    }
+    return { meta: data.meta, verdicts, generatedAt: data.fetchedAt };
+  }, [allStatusQuery.data]);
+
   const setSearch = (patch: Record<string, string | undefined>) => {
     void navigate({ to: '.', search: { ...params, ...patch }, replace: true });
     setShown(PAGE);
@@ -196,7 +224,7 @@ function ReviewList({
     const mk = (rows: ScopedProject[], phpKey: 'house_php' | 'nep_php') => ({
       rows,
       reviewed: rows.filter((p) => reviews[p.key]).length,
-      member: rows.filter((p) => reviewerForProject(p.dataset, p.id)?.member).length,
+      member: rows.filter((p) => memberOf(p)).length,
       php: rows.reduce((a, p) => a + (p[phpKey] ?? 0), 0),
     });
     return [
@@ -219,7 +247,7 @@ function ReviewList({
     if (status) rows = rows.filter((p) => p.bridge_group === status);
     if (officeFilter) rows = rows.filter((p) => p.office === officeFilter);
     if (hideReviewed) rows = rows.filter((p) => !reviews[p.key]);
-    if (memberOnly) rows = rows.filter((p) => reviewerForProject(p.dataset, p.id)?.member);
+    if (memberOnly) rows = rows.filter((p) => memberOf(p));
     const words = appliedQ.toLowerCase().split(/\s+/).filter(Boolean);
     if (words.length) {
       rows = rows.filter((p) =>
@@ -260,6 +288,47 @@ function ReviewList({
 
   return (
     <>
+      {nationalTotals && (
+        <section className="section" aria-labelledby="rv-national-h">
+          <h2 id="rv-national-h" className="section-h">National reviewer — all DPWH projects</h2>
+          <dl className="stats">
+            <div>
+              <dt className="label">Member reviews</dt>
+              <dd className="stat num">{count(nationalTotals.meta?.reviews ?? 0)}</dd>
+              <dd className="stat-sub">across {count(nationalTotals.meta?.projects ?? 0)} projects (national)</dd>
+            </div>
+            <div>
+              <dt className="label">Needs immediate attention</dt>
+              <dd className="stat num stat-accent">{count(nationalTotals.verdicts.needs_immediate_attention)}</dd>
+              <dd className="stat-sub">member verdicts, national</dd>
+            </div>
+            <div>
+              <dt className="label">Needs attention</dt>
+              <dd className="stat num">{count(nationalTotals.verdicts.needs_attention)}</dd>
+              <dd className="stat-sub">member verdicts, national</dd>
+            </div>
+            <div>
+              <dt className="label">Satisfactory</dt>
+              <dd className="stat num">{count(nationalTotals.verdicts.satisfactory)}</dd>
+              <dd className="stat-sub">member verdicts, national</dd>
+            </div>
+          </dl>
+          <p className="fine">
+            Full DPWH member-review map snapshotted {date(nationalTotals.generatedAt)} from the national reviewer
+            (undocumented status endpoint, refreshed every build) — Quezon City lines join it by Budget API project id.
+            Submit your own on the <External href="https://budget.bettergov.ph/hgab/2027/review">national reviewer</External>.
+          </p>
+        </section>
+      )}
+      {allStatusQuery.isError && (
+        <p className="fine">
+          National reviewer totals could not be loaded right now; per-project member chips use the bundled QC snapshot.{' '}
+          <button type="button" className="link-button" onClick={() => void allStatusQuery.refetch()}>
+            Try again
+          </button>
+        </p>
+      )}
+
       <div className="toolbar" role="group" aria-label="Pick your district">
         <label className="field field-grow">
           <span className="label">Your legislative district</span>
@@ -406,7 +475,7 @@ function ReviewList({
                         <span>{mine ? `${VERDICT_LABELS[mine.verdict]} · reviewed by you` : suggestedLabel(score.score)}</span>
                         {p.held && <span className="tag tag-warn">unconfirmed</span>}
                         {(() => {
-                          const m = reviewerForProject(p.dataset, p.id)?.member;
+                          const m = memberOf(p);
                           if (!m) return null;
                           const label = memberVerdictLabel(m.verdict);
                           const cls =
@@ -457,6 +526,7 @@ function ReviewList({
               districtLabel={district || null}
               servedLabels={officeDistricts.get(officeKey(selected.office))?.labels ?? []}
               saved={reviews[selected.key] ?? null}
+              memberStatus={memberOf(selected)}
               onSave={(review) => {
                 const ok = persist(selected.key, review);
                 if (ok && hideReviewed) {
@@ -505,6 +575,7 @@ function ReviewPanel({
   districtLabel,
   servedLabels,
   saved,
+  memberStatus,
   onSave,
   onRemove,
   onPrev,
@@ -514,6 +585,7 @@ function ReviewPanel({
   districtLabel: string | null;
   servedLabels: string[];
   saved: StoredReview | null;
+  memberStatus?: MemberReviewStatus | null;
   onSave: (r: StoredReview) => boolean;
   onRemove: () => void;
   onPrev: (() => void) | null;
@@ -536,6 +608,7 @@ function ReviewPanel({
   const senate = senateForProject(p.dataset, p.id);
   const alsoSenate = senate ?? senateRows('cr').find((r) => r.house_id === p.id) ?? null;
   const reviewerRow = reviewerForProject(p.dataset, p.id);
+  const member = memberStatus ?? reviewerRow?.member ?? null;
   const checklist = documentChecklist(p, alsoSenate);
   const score = redFlagScore(p);
   const housePage = p.pdf_url.hgab3 ? p.hgab3_page : p.hgab2_page;
@@ -626,18 +699,18 @@ function ReviewPanel({
       {reviewerRow ? (
         <>
           <h4 className="sub-h">National reviewer</h4>
-          {reviewerRow.member ? (
+          {member ? (
             <p className="small">
-              <strong>Members:</strong> {memberVerdictLabel(reviewerRow.member.verdict) ?? 'review in progress'} ·{' '}
-              {count(reviewerRow.member.reviews)} review(s)
-              {reviewerRow.member.verdicts && (
+              <strong>Members:</strong> {memberVerdictLabel(member.verdict) ?? 'review in progress'} ·{' '}
+              {count(member.reviews)} review(s)
+              {member.verdicts && (
                 <>
-                  {' '}— satisfactory {reviewerRow.member.verdicts.satisfactory} · needs attention{' '}
-                  {reviewerRow.member.verdicts.needs_attention} · needs immediate attention{' '}
-                  {reviewerRow.member.verdicts.needs_immediate_attention}
+                  {' '}— satisfactory {member.verdicts.satisfactory} · needs attention{' '}
+                  {member.verdicts.needs_attention} · needs immediate attention{' '}
+                  {member.verdicts.needs_immediate_attention}
                 </>
               )}
-              {reviewerRow.member.updatedAt && <span className="muted"> · updated {date(reviewerRow.member.updatedAt)}</span>}
+              {member.updatedAt && <span className="muted"> · updated {date(member.updatedAt)}</span>}
             </p>
           ) : (
             <p className="small muted">No member review yet on the national reviewer.</p>

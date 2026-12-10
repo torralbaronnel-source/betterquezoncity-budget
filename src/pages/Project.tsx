@@ -4,7 +4,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Envelope, ProjectDetail, Version } from '../api/types';
 import { DATASET_KEYS, shortNameOf, type DatasetKey } from '../config';
 import { Disclaimers, External, ReasonTags, StatusChip } from '../components/Bits';
-import { php, phpDelta, phpFull } from '../lib/format';
+import { count, php, phpDelta, phpFull } from '../lib/format';
 import { usePortal } from '../lib/portal-context';
 import { projectKey } from '../lib/scope';
 import { reportHref } from '../lib/report';
@@ -16,6 +16,7 @@ import {
   senatePdfUrl,
   senateSnapshotDate,
 } from '../lib/senate';
+import { memberVerdictLabel, reviewerForProject } from '../lib/reviews';
 
 const VERSIONS: Version[] = ['nep', 'hgab2', 'hgab3', 'api'];
 const FALLBACK_VERSION_LABELS: Record<Version, string> = {
@@ -151,6 +152,36 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
             The NEP and the House bill are two versions of one budget, so the amounts are compared, never added. Open the
             page to check the figure against the document itself.
           </p>
+
+          {(() => {
+            const rv = reviewerForProject(p.dataset, p.id);
+            if (!rv) return null;
+            return (
+              <>
+                <h3 className="sub-h">National reviewer</h3>
+                {rv.member ? (
+                  <p className="small">
+                    <strong>Members:</strong> {memberVerdictLabel(rv.member.verdict) ?? 'review in progress'} ·{' '}
+                    {count(rv.member.reviews)} review(s)
+                    {rv.member.verdicts && (
+                      <>
+                        {' '}— satisfactory {rv.member.verdicts.satisfactory} · needs attention{' '}
+                        {rv.member.verdicts.needs_attention} · needs immediate attention{' '}
+                        {rv.member.verdicts.needs_immediate_attention}
+                      </>
+                    )}
+                    {rv.member.updatedAt && <span className="muted"> · updated {rv.member.updatedAt.slice(0, 10)}</span>}
+                  </p>
+                ) : (
+                  <p className="small">
+                    In the national reviewer dataset ({count(rv.redFlagCount)} red flags) — no member review yet.{' '}
+                    <Link to="/review">Review it here</Link> or{' '}
+                    <External href="https://budget.bettergov.ph/hgab/2027/review">on the national reviewer</External>.
+                  </p>
+                )}
+              </>
+            );
+          })()}
 
           {p.labels.flags.length > 0 && (
             <>

@@ -22,6 +22,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = join(root, 'src', 'qc-data', 'qc-reviews.json');
+// Full national member-review map, served as a static asset and fetched lazily
+// by /review (too large to bundle): every DPWH project with a review status.
+const publicPath = join(root, 'public', 'qc-data', 'qc-reviews-status.json');
 
 const REVIEW_JSON = 'https://budget-assets.bettergov.ph/hgab/2027/documents/review.json';
 const STATUS_API = 'https://budget.bettergov.ph/api/hgab/2027/reviews/status';
@@ -89,6 +92,17 @@ try {
     rows,
   };
   console.log(`reviews snapshot: ${rows.length} QC rows (${rows.filter((r) => r.member).length} with member reviews)`);
+
+  // Full national map (all DPWH projects with a status), for /review context.
+  const fullStatus = {
+    fetchedAt: snapshot.fetchedAt,
+    meta: status?.meta ?? null,
+    data: status?.data ?? {},
+  };
+  mkdirSync(dirname(publicPath), { recursive: true });
+  writeFileSync(`${publicPath}.tmp`, JSON.stringify(fullStatus));
+  renameSync(`${publicPath}.tmp`, publicPath);
+  console.log(`reviews snapshot: full status map -> ${Object.keys(fullStatus.data).length} projects`);
 } catch (err) {
   if (existsSync(outPath)) {
     console.warn(`reviews snapshot: FAILED (${err.message}) — keeping committed snapshot`);
