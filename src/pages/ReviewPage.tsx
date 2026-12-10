@@ -34,6 +34,7 @@ import {
   type StoredReview,
 } from '../lib/review';
 import { summarise, type ScopedProject, type ScopeResult } from '../lib/scope';
+import { memberVerdictLabel, REVIEW_SNAPSHOT, reviewerForProject, reviewsSnapshotDate } from '../lib/reviews';
 import { senatePdfUrl, senateForProject, senateRows } from '../lib/senate';
 import type { DistrictCard, Envelope } from '../api/types';
 
@@ -120,7 +121,10 @@ function ReviewList({
 }) {
   const params = useSearch({ strict: false }) as Record<string, unknown>;
   const navigate = useNavigate();
-  const textParam = (key: string) => (typeof params[key] === 'string' ? (params[key] as string) : '');
+  const textParam = (key: string) => {
+    const v = params[key];
+    return typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '';
+  };
   const district = textParam('district');
   const category = (['insertions', 'nep-only'].includes(textParam('category'))
     ? textParam('category')
@@ -128,6 +132,7 @@ function ReviewList({
   const status = textParam('status');
   const officeFilter = textParam('office');
   const hideReviewed = textParam('hide') === '1';
+  const memberOnly = textParam('member') === '1';
   const sort = (['score', 'change', 'title'].includes(textParam('sort')) ? textParam('sort') : 'budget') as Sort;
   const appliedQ = textParam('q');
   const [draftQ, setDraftQ] = useState(appliedQ);
@@ -191,6 +196,7 @@ function ReviewList({
     const mk = (rows: ScopedProject[], phpKey: 'house_php' | 'nep_php') => ({
       rows,
       reviewed: rows.filter((p) => reviews[p.key]).length,
+      member: rows.filter((p) => reviewerForProject(p.dataset, p.id)?.member).length,
       php: rows.reduce((a, p) => a + (p[phpKey] ?? 0), 0),
     });
     return [
@@ -213,6 +219,7 @@ function ReviewList({
     if (status) rows = rows.filter((p) => p.bridge_group === status);
     if (officeFilter) rows = rows.filter((p) => p.office === officeFilter);
     if (hideReviewed) rows = rows.filter((p) => !reviews[p.key]);
+    if (memberOnly) rows = rows.filter((p) => reviewerForProject(p.dataset, p.id)?.member);
     const words = appliedQ.toLowerCase().split(/\s+/).filter(Boolean);
     if (words.length) {
       rows = rows.filter((p) =>
@@ -226,7 +233,7 @@ function ReviewList({
       title: (a, b) => a.title.localeCompare(b.title),
     };
     return [...rows].sort(by[sort]);
-  }, [districtRows, category, status, officeFilter, hideReviewed, appliedQ, sort, reviews]);
+  }, [districtRows, category, status, officeFilter, hideReviewed, memberOnly, appliedQ, sort, reviews]);
 
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const selected = filtered.find((p) => p.key === selectedKey) ?? filtered[0] ?? null;
@@ -293,6 +300,7 @@ function ReviewList({
                 <span className="group-php num">
                   {pct}% reviewed · {php(c.php)}
                 </span>
+                <span className="group-php num">Members reviewed {count(c.member)}</span>
               </button>
             );
           })}
@@ -358,6 +366,14 @@ function ReviewList({
           />
           <span>Hide reviewed</span>
         </label>
+        <label className="field" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingBottom: 8 }}>
+          <input
+            type="checkbox"
+            checked={memberOnly}
+            onChange={(e) => setSearch({ member: e.target.checked ? '1' : undefined })}
+          />
+          <span>Has member review</span>
+        </label>
         <button type="submit" className="button button-primary">
           Search
         </button>
@@ -389,6 +405,22 @@ function ReviewList({
                         <span className={`status-dot g-${p.bridge_group}`} aria-hidden="true" />
                         <span>{mine ? `${VERDICT_LABELS[mine.verdict]} · reviewed by you` : suggestedLabel(score.score)}</span>
                         {p.held && <span className="tag tag-warn">unconfirmed</span>}
+                        {(() => {
+                          const m = reviewerForProject(p.dataset, p.id)?.member;
+                          if (!m) return null;
+                          const label = memberVerdictLabel(m.verdict);
+                          const cls =
+                            m.verdict === 'needs_immediate_attention'
+                              ? 'tag tag-warn'
+                              : m.verdict === 'satisfactory'
+                                ? 'tag tag-office'
+                                : 'tag tag-place';
+                          return (
+                            <span className={cls}>
+                              Members: {label ?? 'in review'} ({count(m.reviews)})
+                            </span>
+                          );
+                        })()}
                       </span>
                       <span className="project-title" style={{ display: 'block', marginTop: 4 }}>{p.title}</span>
                       <span className="project-meta">
@@ -503,6 +535,7 @@ function ReviewPanel({
   const detail = detailQuery.data?.data;
   const senate = senateForProject(p.dataset, p.id);
   const alsoSenate = senate ?? senateRows('cr').find((r) => r.house_id === p.id) ?? null;
+  const reviewerRow = reviewerForProject(p.dataset, p.id);
   const checklist = documentChecklist(p, alsoSenate);
   const score = redFlagScore(p);
   const housePage = p.pdf_url.hgab3 ? p.hgab3_page : p.hgab2_page;
@@ -589,6 +622,48 @@ function ReviewPanel({
       </p>
       {p.flags.length > 0 && (
         <p className="small muted">API flags: {p.flags.join(', ')}</p>
+      )}
+      {reviewerRow ? (
+        <>
+          <h4 className="sub-h">National reviewer</h4>
+          {reviewerRow.member ? (
+            <p className="small">
+              <strong>Members:</strong> {memberVerdictLabel(reviewerRow.member.verdict) ?? 'review in progress'} ·{' '}
+              {count(reviewerRow.member.reviews)} review(s)
+              {reviewerRow.member.verdicts && (
+                <>
+                  {' '}— satisfactory {reviewerRow.member.verdicts.satisfactory} · needs attention{' '}
+                  {reviewerRow.member.verdicts.needs_attention} · needs immediate attention{' '}
+                  {reviewerRow.member.verdicts.needs_immediate_attention}
+                </>
+              )}
+              {reviewerRow.member.updatedAt && <span className="muted"> · updated {date(reviewerRow.member.updatedAt)}</span>}
+            </p>
+          ) : (
+            <p className="small muted">No member review yet on the national reviewer.</p>
+          )}
+          <p className="small">
+            Reviewer flags ({count(reviewerRow.redFlagCount)}):{' '}
+            {reviewerRow.flags.length ? (
+              reviewerRow.flags.map((f) => (
+                <span key={f.code} className="tag tag-place" title={`${f.code} · ${f.family}`}>
+                  {f.label}
+                </span>
+              ))
+            ) : (
+              <span className="muted">none</span>
+            )}
+          </p>
+          <p className="small muted">
+            Key documents found: {reviewerRow.docsFound} of {count(REVIEW_SNAPSHOT.namedTypes.length)} ({REVIEW_SNAPSHOT.namedTypes.join(', ')}).{' '}
+            <External href="https://budget.bettergov.ph/hgab/2027/review">Open the national reviewer</External> · snapshot{' '}
+            {reviewsSnapshotDate()}
+          </p>
+        </>
+      ) : (
+        <p className="small muted">
+          Not in the national reviewer dataset (House-bill DPWH lines only — this line may be NEP-only).
+        </p>
       )}
       {detailQuery.isPending && <p className="state" role="status"><span className="spinner" aria-hidden="true" /> Loading the full record…</p>}
       {detail && (
