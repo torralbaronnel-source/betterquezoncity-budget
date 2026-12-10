@@ -19,7 +19,7 @@ import { Await, External, ProjectLink, StatusChip } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
 import { downloadText } from '../lib/csv';
 import { count, date, php, phpDelta, phpFull } from '../lib/format';
-import { letterSlug } from '../lib/letter';
+import { letterSlug } from '../lib/letter-slug';
 import { usePortal } from '../lib/portal-context';
 import { projectQueryOptions } from '../lib/queries';
 import {

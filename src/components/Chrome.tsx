@@ -5,9 +5,9 @@ import { usePortal } from '../lib/portal-context';
 import { date } from '../lib/format';
 import { NATIONAL_URL, SOURCE_CODE_URL } from '../lib/links';
 
-// Local copy (public/qc-media/site/bettergov-logo.png): the Lovable asset
+// Local copy (public/qc-media/site/bettergov-logo.webp): the Lovable asset
 // URL (/__l5e/...) 404s in dev and on non-Lovable hosts.
-const BETTERGOV_LOGO = '/qc-media/site/bettergov-logo.png';
+const BETTERGOV_LOGO = '/qc-media/site/bettergov-logo.webp';
 
 interface NavChild {
   to: string;
@@ -101,7 +101,7 @@ export function Masthead() {
       </div>
       <div className="page masthead-main">
         <Link to="/" className="masthead-title">
-          {config.logo && <img src={config.logo} alt="" className="masthead-logo" />}
+          {config.logo && <img src={config.logo} alt="" className="masthead-logo" width={102} height={64} />}
           <span>
             <span className="masthead-kicker">
               {KIND_LABELS[config.kind]} <span aria-hidden="true">·</span> Budgets 2020–2027

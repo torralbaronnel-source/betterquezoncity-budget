@@ -15,7 +15,7 @@ import portalConfig from "../../portal.config";
 import PortalProvider from "../components/PortalProvider";
 import { Footer, Masthead } from "../components/Chrome";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { districtsQueryOptions, overviewQueryOptions, scopeQueryOptions } from "../lib/queries";
+import { districtIds, districtsQueryOptions, districtsQueryOptionsForIds, overviewQueryOptions, scopeQueryOptions } from "../lib/queries";
 
 function NotFoundComponent() {
   return (
@@ -58,11 +58,23 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: async ({ context }) => {
+    // Config-known districts fetch in parallel with overview/scope instead of
+    // after them (one less sequential API leg in TTFB). If the scope resolves
+    // to additional office districts, fetch the full union afterwards.
+    const configIds = portalConfig.scope.districts ?? [];
+    const districtsPromise = configIds.length
+      ? context.queryClient.ensureQueryData(districtsQueryOptionsForIds(configIds))
+      : Promise.resolve(null);
     const [, scope] = await Promise.all([
       context.queryClient.ensureQueryData(overviewQueryOptions()),
       context.queryClient.ensureQueryData(scopeQueryOptions()),
+      districtsPromise,
     ]);
-    await context.queryClient.ensureQueryData(districtsQueryOptions(scope));
+    const fullIds = districtIds(scope);
+    const same = fullIds.length === configIds.length && fullIds.every((id) => configIds.includes(id));
+    if (!same) {
+      await context.queryClient.ensureQueryData(districtsQueryOptions(scope));
+    }
   },
   head: () => ({
     meta: [
@@ -87,13 +99,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "preconnect", href: "https://budget.bettergov.ph", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Figtree:wght@600;700&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap",
-      },
+      { rel: "preload", href: "/fonts/inter-400.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+      { rel: "preload", href: "/fonts/figtree-700.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
     ],
   }),
   shellComponent: RootShell,

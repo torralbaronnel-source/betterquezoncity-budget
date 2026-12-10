@@ -39,8 +39,11 @@ export function districtIds(scope: ScopeResult): string[] {
   return [...ids];
 }
 
-export const districtsQueryOptions = (scope: ScopeResult) => {
-  const ids = districtIds(scope);
+export const districtsQueryOptions = (scope: ScopeResult) =>
+  districtsQueryOptionsForIds(districtIds(scope));
+
+/** Districts query for an explicit id list (same query key shape as above). */
+export function districtsQueryOptionsForIds(ids: string[]) {
   return queryOptions({
     ...queryDefaults,
     queryKey: [...rootKey(), "districts", ids],
@@ -54,7 +57,7 @@ export const districtsQueryOptions = (scope: ScopeResult) => {
       return fulfilled;
     },
   });
-};
+}
 
 export const gaaQueryOptions = () =>
   queryOptions({
