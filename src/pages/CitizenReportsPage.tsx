@@ -44,16 +44,17 @@ const REPORTS = [
 export default function CitizenReportsPage() {
   return (
     <main className="page main">
-      <PageHead eyebrow={<>Citizen reports<span className="sep">·</span>Quezon City</>} title="Budget analyses by citizens and civic groups">
+      <PageHead eyebrow={<>Citizen reports<span className="sep">·</span>Quezon City</>} title="Budget analyses ng citizens at civic groups">
         <p>
-          Independent analyses of the same published documents — department reviews, hearing digests and district maps by
-          citizens, journalists and civic groups. Each site is its own work, with its own methods and caveats; check its
-          sources before citing. This Quezon City portal is the local workbench in the same spirit.
+          Independent analyses ng parehong published documents — department reviews, hearing digests,
+          at district maps ng citizens, journalists, at civic groups. Sariling trabaho ng bawat site ang
+          mga ito, may sariling methods at caveats; i-check ang sources nito bago i-cite. Ang Quezon City
+          portal na ito ang local workbench sa parehong diwa.
         </p>
       </PageHead>
 
       <section className="section" aria-labelledby="cr-list-h">
-        <h2 id="cr-list-h" className="section-h">Five analyses to read beside this portal</h2>
+        <h2 id="cr-list-h" className="section-h">Limang analyses na basahin katabi ng portal na ito</h2>
         <div className="ogrid">
           {REPORTS.map((r) => (
             <article className="ocard" key={r.url}>
@@ -76,8 +77,9 @@ export default function CitizenReportsPage() {
               </div>
             </header>
             <p>
-              Every Quezon City line in the NEP, House bill and Senate versions, the enacted budgets naming the city
-              since 2020, the hearings, and letters residents can send their representative. Free and downloadable.
+              Bawat Quezon City line sa NEP, House bill, at Senate versions, ang enacted budgets na
+              bumabanggit sa lungsod mula 2020, ang hearings, at letters na puwedeng ipadala ng residents
+              sa representative nila. Libre at puwedeng i-download.
             </p>
             <p className="small">
               <Link to="/">2027 projects</Link> · <Link to="/explore">Explore</Link> · <Link to="/senate">Senate</Link> ·{' '}
@@ -88,16 +90,16 @@ export default function CitizenReportsPage() {
       </section>
 
       <section className="section" aria-labelledby="cr-vet-h">
-        <h2 id="cr-vet-h" className="section-h">Vet a citizen report in three checks</h2>
+        <h2 id="cr-vet-h" className="section-h">I-vet ang citizen report sa tatlong checks</h2>
         <ol className="plain-list numbered-list">
-          <li><strong>Find its documents.</strong> A usable analysis names the NEP, House bill or GAA it reads — and the page behind each figure.</li>
-          <li><strong>Check its date and stage.</strong> Committee-report and second-reading amounts are proposals; enacted GAA figures are law. Mixing stages silently is the commonest error.</li>
-          <li><strong>Spot-check one figure.</strong> Pick its largest claim and re-ask it here — project pages link the source PDF page for every amount.</li>
+          <li><strong>Hanapin ang documents nito.</strong> Ang magagamit na analysis ay nagbabanggit ng NEP, House bill, o GAA na binabasa nito — at ng page sa likod ng bawat figure.</li>
+          <li><strong>I-check ang date at stage nito.</strong> Ang committee-report at second-reading amounts ay proposals; ang enacted GAA figures ay batas. Ang tahimik na paghahalo ng stages ang pinakakaraniwang mali.</li>
+          <li><strong>I-spot-check ang isang figure.</strong> Piliin ang pinakamalaking claim nito at muling itanong dito — naka-link sa source PDF page ang bawat amount sa project pages.</li>
         </ol>
       </section>
 
       <section className="section" aria-labelledby="cr-own-h">
-        <h2 id="cr-own-h" className="section-h">Published your own analysis?</h2>
+        <h2 id="cr-own-h" className="section-h">Nag-lathala ka ba ng sarili mong analysis?</h2>
         <p className="section-lede">
           Citizen reports are welcome on the national <External href="https://budget.bettergov.ph/citizen-reports">Citizen Reports page</External>{' '}
           and on the main portal’s <a href="https://betterquezoncity.org/feedback" target="_blank" rel="noopener">feedback page ↗</a>{' '}

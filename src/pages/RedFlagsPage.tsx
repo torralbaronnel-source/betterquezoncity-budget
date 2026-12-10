@@ -17,12 +17,14 @@ export default function RedFlagsPage() {
   const { scope } = usePortal();
   return (
     <main className="page main">
-      <PageHead eyebrow={<>Red flags<span className="sep">·</span>Quezon City FY2027</>} title="Check these lines first">
+      <PageHead eyebrow={<>Red flags<span className="sep">·</span>Quezon City FY2027</>} title="I-check muna ang lines na ito">
         <p>
-          The Quezon City lines a researcher should verify before anything else: pairings the API could not confirm, the
-          largest lines with no NEP match, lines held for scope review, and the biggest increases. Each is a candidate
-          for review — a project missing from the NEP is not, by itself, proof of wrongdoing, and this portal accuses no
-          one. The <Link to="/letter">letter page</Link> turns this list into questions for the district’s representative.
+          Ang Quezon City lines na dapat i-verify muna ng researcher bago ang lahat: pairings na hindi
+          ma-confirm ng API, pinakamalalaking lines na walang NEP match, lines na naka-hold for scope
+          review, at pinakamalalaking pagtaas. Bawat isa ay candidate for review — ang project na wala
+          sa NEP ay hindi, sa sarili nito, patunay ng maling gawa, at hindi nag-aakusa ang portal na ito
+          kaninuman. Ginagawa ng <Link to="/letter">letter page</Link> ang listahan ito bilang mga tanong
+          para sa representative ng district.
         </p>
       </PageHead>
       <Await state={scope} what="the project rows">
@@ -38,21 +40,21 @@ export default function RedFlagsPage() {
           return (
             <>
               <section className="section" aria-labelledby="rf-summary-h">
-                <h2 id="rf-summary-h" className="section-h">The short list</h2>
+                <h2 id="rf-summary-h" className="section-h">Ang maikling listahan</h2>
                 <ul className="flags">
-                  <li>{count(summary.unconfirmed)} unconfirmed matches — pairings on a similar name, not an exact one.</li>
+                  <li>{count(summary.unconfirmed)} unconfirmed matches — pairings na nakabatay sa magkatulad na pangalan, hindi eksakto.</li>
                   <li>
-                    {count(summary.groups.house_only.rows)} House-only candidates worth {php(summary.groups.house_only.house_php)},
-                    {floodAdded.length > 0 ? ` of which ${count(floodAdded.length)} are flood or drainage lines in the top 25` : ''}.
+                    {count(summary.groups.house_only.rows)} House-only candidates na nagkakahalaga ng {php(summary.groups.house_only.house_php)},
+                    {floodAdded.length > 0 ? ` kung saan ${count(floodAdded.length)} ang flood o drainage lines sa top 25` : ''}.
                   </li>
-                  <li>{count(scopeReview.length)} lines held for scope review — the two documents may not be listing the same project.</li>
-                  <li>Biggest increase: {increases[0] ? `${php(increases[0].delta_php)} on ${increases[0].title}` : 'none'}.</li>
+                  <li>{count(scopeReview.length)} lines na naka-hold for scope review — maaaring hindi parehong project ang nakalista sa dalawang dokumento.</li>
+                  <li>Pinakamalaking pagtaas: {increases[0] ? `${php(increases[0].delta_php)} sa ${increases[0].title}` : 'wala'}.</li>
                 </ul>
               </section>
 
               <section className="section" aria-labelledby="rf-unconf-h">
-                <h2 id="rf-unconf-h" className="section-h">Unconfirmed matches ({count(unconfirmed.length)} shown)</h2>
-                <p className="section-lede">A possible match could not be confirmed, so the reading of these lines is provisional either way.</p>
+                <h2 id="rf-unconf-h" className="section-h">Unconfirmed matches ({count(unconfirmed.length)} ipinapakita)</h2>
+                <p className="section-lede">Hindi ma-confirm ang posibleng match, kaya provisional ang pagbasa sa lines na ito kahit alinman.</p>
                 <ProjectRowsTable rows={unconfirmed} caption="Unconfirmed-match lines, largest first" />
               </section>
 

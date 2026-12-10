@@ -18,6 +18,13 @@ export const VERDICT_LABELS: Record<ReviewVerdict, string> = {
   'needs-immediate': 'Needs immediate attention',
 };
 
+/** Plain Taglish gloss per verdict (labels stay as the portal's fixed values). */
+export const VERDICT_GLOSSES: Record<ReviewVerdict, string> = {
+  satisfactory: 'Satisfactory = walang nakitang problema at tugma ang documents sa amounts.',
+  'needs-attention': 'Needs attention = may kulang o hindi malinaw na kailangang i-check muna.',
+  'needs-immediate': 'Needs immediate attention = seryosong issue (hal. walang documents o hindi tugma ang amount) — dapat i-raise agad sa representative.',
+};
+
 export interface StoredReview {
   verdict: ReviewVerdict;
   notes: string;

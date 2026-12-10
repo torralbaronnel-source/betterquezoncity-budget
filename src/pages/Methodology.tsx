@@ -46,16 +46,16 @@ function MethodologyView({ scope, overview }: { scope: ScopeResult; overview: Ov
 
   return (
     <>
-      <PageHead eyebrow={<>Methodology<span className="sep">·</span>Quezon City</>} title="How these figures are put together">
+      <PageHead eyebrow={<>Methodology<span className="sep">·</span>Quezon City</>} title="Paano binubuo ang figures na ito">
         <p>
-          Every amount on this portal is a line in a published document, read by the BetterGov.ph Budget API and shown
-          here whole, for Quezon City only. This page lists the documents, the pairing rules, and the checks — so each
-          figure can be traced back to its page.
+          Bawat amount sa portal na ito ay line sa published document, binasa ng BetterGov.ph Budget
+          API at ipinapakita rito nang buo, para sa Quezon City lang. Inililista ng page na ito ang
+          documents, pairing rules, at checks — para ma-trace ang bawat figure pabalik sa pahina nito.
         </p>
       </PageHead>
 
       <section className="section" aria-labelledby="m-rules-h">
-        <h2 id="m-rules-h" className="section-h">The rules the API publishes</h2>
+        <h2 id="m-rules-h" className="section-h">Ang rules na inilalathala ng API</h2>
         <ul className="plain-list">
           {overview.rules.map((r) => (
             <li key={r}>{r}</li>
@@ -64,33 +64,33 @@ function MethodologyView({ scope, overview }: { scope: ScopeResult; overview: Ov
       </section>
 
       <section className="section" aria-labelledby="m-trace-h">
-        <h2 id="m-trace-h" className="section-h">Trace any figure in four steps</h2>
+        <h2 id="m-trace-h" className="section-h">I-trace ang anumang figure sa apat na steps</h2>
         <ol className="plain-list numbered-list">
           <li>
-            <strong>Open the project page.</strong> Each amount sits beside the version it came from — NEP, House bill,
-            Senate — and a dash means that version has no such line, never zero.
+            <strong>Buksan ang project page.</strong> Katabi ng bawat amount ang version na pinanggalingan nito —
+            NEP, House bill, Senate — at ang dash ay nangangahulugang walang ganung line sa version na iyon, hindi kailanman zero.
           </li>
           <li>
-            <strong>Read the status word.</strong> “In the House bill only” and “in the NEP only” are candidates for
-            review; “unconfirmed match” means the pairing rests on a similar name, not an exact one.
+            <strong>Basahin ang status word.</strong> Ang “In the House bill only” at “in the NEP only” ay candidates for
+            review; ang “unconfirmed match” ay nangangahulugang nakabatay ang pairing sa magkatulad na pangalan, hindi eksakto.
           </li>
           <li>
-            <strong>Open the source page.</strong> The “NEP p. n” / “HB p. n” link opens the published PDF at that page —
-            the document itself, not a summary of it.
+            <strong>Buksan ang source page.</strong> Binubuksan ng “NEP p. n” / “HB p. n” link ang published PDF sa pahinang iyon —
+            ang mismong dokumento, hindi summary nito.
           </li>
           <li>
-            <strong>Check the checks.</strong> The reconciliation below re-adds the portal’s copy against the totals the
-            documents publish, check by check.
+            <strong>I-check ang checks.</strong> Muling binubuo ng reconciliation sa ibaba ang kopya ng portal laban sa totals na
+            inilalathala ng documents, check by check.
           </li>
         </ol>
       </section>
 
       <section className="section" aria-labelledby="m-pair-h">
-        <h2 id="m-pair-h" className="section-h">How a NEP line and a House-bill line are paired</h2>
+        <h2 id="m-pair-h" className="section-h">Paano pinagsasama ang NEP line at House-bill line (pairing)</h2>
         <p className="section-lede">
-          A line that appears in both documents is one project with two amounts. A line in only one document is a
-          candidate — for insertion, deletion, renaming or re-scoping — never a confirmed change. The documents do not
-          say who asked for any project.
+          Ang line na lumalabas sa dalawang dokumento ay iisang project na may dalawang amounts. Ang line na nasa
+          iisang dokumento lang ay candidate — for insertion, deletion, renaming o re-scoping — hindi kailanman
+          kumpirmadong pagbabago. Hindi sinasabi ng documents kung sino ang humingi ng anumang project.
         </p>
         <table className="amounts">
           <caption>Status groups as the API words them, with Quezon City counts</caption>

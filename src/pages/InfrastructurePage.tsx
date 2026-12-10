@@ -19,11 +19,11 @@ export default function InfrastructurePage() {
   const { scope, overview } = usePortal();
   return (
     <main className="page main">
-      <PageHead eyebrow={<>Infrastructure<span className="sep">·</span>Quezon City</>} title="DPWH projects in each stage of the budget">
+      <PageHead eyebrow={<>Infrastructure<span className="sep">·</span>Quezon City</>} title="DPWH projects sa bawat stage ng budget">
         <p>
-          Every Quezon City line in the four infrastructure programs — DPWH, farm-to-market roads, health facilities and
-          irrigation — as it moves from the NEP to the House bill, the Senate, and the enacted budgets. Amounts are
-          compared per version, never added.
+          Bawat Quezon City line sa apat na infrastructure programs — DPWH, farm-to-market roads,
+          health facilities, at irrigation — habang gumagalaw ito mula sa NEP papunta sa House bill,
+          Senate, at enacted budgets. Inihahambing ang amounts kada version, hindi pinagsasama.
         </p>
       </PageHead>
       <Await state={scope} what="the project rows">

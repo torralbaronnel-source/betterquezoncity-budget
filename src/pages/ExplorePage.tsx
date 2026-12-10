@@ -29,10 +29,11 @@ export default function ExplorePage() {
   const { scope, overview } = usePortal();
   return (
     <main className="page main">
-      <PageHead eyebrow={<>Explore<span className="sep">·</span>Quezon City FY2027</>} title="Quezon City, cut every way the documents allow">
+      <PageHead eyebrow={<>Explore<span className="sep">·</span>Quezon City FY2027</>} title="Quezon City, hatiin sa bawat paraang pinapayagan ng documents">
         <p>
-          Breakdowns of the same API rows behind the project list — by status, program, office and budget line. Amounts
-          are per version (NEP and House bill compared, never added); bars show share of the largest group.
+          Breakdowns ng parehong API rows sa likod ng project list — ayon sa status, program, office,
+          at budget line. Kada version ang amounts (inihambing ang NEP at House bill, hindi pinagsama);
+          ipinapakita ng bars ang share ng pinakamalaking grupo.
         </p>
       </PageHead>
       <Await state={scope} what="the project rows">

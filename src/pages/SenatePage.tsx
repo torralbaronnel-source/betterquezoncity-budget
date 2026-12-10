@@ -166,17 +166,17 @@ export default function SenatePage() {
     <main className="page main">
       <PageHead
         eyebrow={<>FY 2027<span className="sep">·</span>Senate<span className="sep">·</span>Quezon City</>}
-        title="What the Senate did to the Quezon City lines"
+        title="Ano ang ginawa ng Senate sa Quezon City lines"
       >
         <p>
-          The Senate amends House Bill 10858 first in committee, then on second reading; its third-reading vote and the
-          bicameral conference follow, so nothing here is enacted yet. {count(totals.changed)} of the {count(totals.n)} Quezon
-          City lines in the {ver.label.toLowerCase()} ({ver.date}) changed amount or were removed, against the House bill.
-          Amounts are compared per version, never added.
+          Binabago ng Senate ang House Bill 10858 muna sa committee, tapos sa second reading; susunod
+          ang third-reading vote at bicameral conference nito, kaya wala pa rito ang enacted. {count(totals.changed)} sa {count(totals.n)} Quezon
+          City lines sa {ver.label.toLowerCase()} ({ver.date}) ang nagbago ng amount o tinanggal, laban sa House bill.
+          Inihahambing ang amounts kada version, hindi kailanman pinagsasama.
         </p>
       </PageHead>
 
-      <div className="toolbar" role="group" aria-label="Senate version">
+      <div className="toolbar" role="group" aria-label="Version ng Senate">
         {SENATE_VERSIONS.map((v) => (
           <button
             key={v.key}
@@ -191,12 +191,12 @@ export default function SenatePage() {
       </div>
 
       <section className="section" aria-labelledby="senate-read-h">
-        <h2 id="senate-read-h" className="section-h">How to read this page</h2>
+        <h2 id="senate-read-h" className="section-h">Paano basahin ang page na ito</h2>
         <ol className="plain-list numbered-list">
-          <li><strong>Pick the version first</strong> — committee report (November) or second reading (December). The two are never added together.</li>
-          <li><strong>Read “Change vs House” against the House bill column</strong> — a cut line shows ₱0 in the Senate, with its House amount beside it.</li>
-          <li><strong>Open the source page</strong> for any line you mean to cite; the annex PDF page is the Senate document itself.</li>
-          <li><strong>Remember the stage</strong> — committee report and second reading are proposals. The bicameral conference and signing still follow.</li>
+          <li><strong>Piliin muna ang version</strong> — committee report (November) o second reading (December). Hindi kailanman pinagsasama ang dalawa.</li>
+          <li><strong>Basahin ang “Change vs House” laban sa House bill column</strong> — ang cut line ay nagpapakita ng ₱0 sa Senate, katabi ang House amount nito.</li>
+          <li><strong>Buksan ang source page</strong> para sa anumang line na i-cite mo; ang annex PDF page ang mismong dokumento ng Senate.</li>
+          <li><strong>Tandaan ang stage</strong> — committee report at second reading ay proposals pa lang. Susunod pa ang bicameral conference at signing.</li>
         </ol>
       </section>
 
