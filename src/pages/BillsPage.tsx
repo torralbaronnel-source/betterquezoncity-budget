@@ -26,7 +26,10 @@ const PER_PAGE = 20;
 export default function BillsPage() {
   const params = useSearch({ strict: false }) as Record<string, unknown>;
   const navigate = useNavigate();
-  const textParam = (key: string) => (typeof params[key] === 'string' ? (params[key] as string) : '');
+  const textParam = (key: string) => {
+    const v = params[key];
+    return typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '';
+  };
   const mode = textParam('mode') === 'topic' ? 'topic' : 'keyword';
   const appliedQ = textParam('q') || 'Quezon City';
   const rep = textParam('rep');

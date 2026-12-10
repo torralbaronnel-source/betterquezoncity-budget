@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "prebuild": "node scripts/fetch-senate-qc.mjs",
+    "prebuild": "node scripts/fetch-senate-qc.mjs && node scripts/fetch-reviews-qc.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
