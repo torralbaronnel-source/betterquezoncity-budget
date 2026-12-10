@@ -457,6 +457,12 @@ function ReviewList({
           per API flag, +1 when a paired amount changed by more than half. Scores only order the queue — a high score is
           a reason to look, not a finding. The documents do not say who asked for any project.
         </p>
+        <p className="fine">
+          Member reviews on the national reviewer (budget.bettergov.ph) are not in the Budget API and carry no project
+          key this portal can join on, so they cannot be shown per Quezon City project here — QC verdicts above are your
+          own, saved on this device. The national queue is at{' '}
+          <External href="https://budget.bettergov.ph/hgab/2027/review">budget.bettergov.ph/hgab/2027/review</External>.
+        </p>
       </section>
     </>
   );
