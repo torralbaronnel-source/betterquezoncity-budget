@@ -70,3 +70,28 @@ export function memberVerdictLabel(verdict: string | null): string | null {
 export function reviewsSnapshotDate(): string {
   return date(REVIEW_SNAPSHOT.fetchedAt);
 }
+
+/** Full national member-status map (all DPWH projects), served as a static asset. */
+export interface AllMemberStatuses {
+  fetchedAt: string;
+  meta: { generated_at?: string; reviews?: number; auto?: number; projects?: number } | null;
+  data: Record<string, MemberReviewStatus>;
+}
+
+let allStatusPromise: Promise<AllMemberStatuses> | null = null;
+
+/** Lazily fetch the full status map once per page session (static asset, ~2 MB). */
+export function fetchAllMemberStatuses(): Promise<AllMemberStatuses> {
+  allStatusPromise ??= fetch(`${import.meta.env.BASE_URL}qc-data/qc-reviews-status.json`, {
+    headers: { accept: 'application/json' },
+  })
+    .then((res) => {
+      if (!res.ok) throw new Error(`Reviews status fetch failed (${res.status})`);
+      return res.json() as Promise<AllMemberStatuses>;
+    })
+    .catch((err) => {
+      allStatusPromise = null; // let a later retry refetch instead of reusing the rejection
+      throw err;
+    });
+  return allStatusPromise;
+}
