@@ -23,6 +23,7 @@ import { letterSlug } from '../lib/letter';
 import { usePortal } from '../lib/portal-context';
 import { projectQueryOptions } from '../lib/queries';
 import {
+  VERDICT_GLOSSES,
   VERDICT_LABELS,
   documentChecklist,
   loadReviews,
@@ -95,11 +96,12 @@ export default function ReviewPage() {
   );
   return (
     <main className="page main">
-      <PageHead eyebrow={<>Review<span className="sep">·</span>Quezon City DPWH projects</>} title="Review your district’s DPWH projects">
+      <PageHead eyebrow={<>Review<span className="sep">·</span>Quezon City DPWH projects</>} title="I-review ang DPWH projects ng district mo">
         <p>
-          The national Project Reviewer, narrowed to Quezon City: pick your legislative district, work through its DPWH
-          lines — insertions, NEP-only lines, changes — check each amount against its source page, and save your
-          verdict. No account: reviews stay on this device until you download or send them.
+          Ang national Project Reviewer, pinaliit sa Quezon City: piliin ang legislative district mo,
+          daanan ang DPWH lines nito — insertions, NEP-only lines, pagbabago — i-check ang bawat
+          amount laban sa source page nito, at i-save ang verdict mo. Walang account: nananatili sa
+          device na ito ang reviews hanggang i-download o ipadala mo.
         </p>
       </PageHead>
       <Await state={scope} what="the project rows">
@@ -747,7 +749,7 @@ function ReviewPanel({
         </p>
       )}
 
-      <h4 className="sub-h">Documents in the record</h4>
+      <h4 className="sub-h">Mga dokumento sa record</h4>
       <ul className="plain-list">
         {checklist.map((c) => (
           <li key={c.id}>
@@ -762,7 +764,7 @@ function ReviewPanel({
         ))}
       </ul>
 
-      <h4 className="sub-h">Your review</h4>
+      <h4 className="sub-h">Review mo</h4>
       <label className="field">
         <span className="label">Verdict</span>
         <select value={verdict} onChange={(e) => { dirty(); setVerdict(e.target.value as ReviewVerdict); }}>
@@ -771,39 +773,40 @@ function ReviewPanel({
           ))}
         </select>
       </label>
+      <p className="fine">{VERDICT_GLOSSES[verdict]}</p>
       <label className="field" style={{ marginTop: 10 }}>
-        <span className="label">Notes (what you verified, what is missing or unclear)</span>
+        <span className="label">Notes (ano ang na-verify mo, ano ang kulang o hindi malinaw)</span>
         <textarea
           value={notes}
           onChange={(e) => { dirty(); setNotes(e.target.value); }}
           rows={4}
-          placeholder="e.g. Amount matches HB p. 214. Barangay named in title, but no coordinates — could not locate on the ground yet."
+          placeholder="Hal. Tugma ang amount sa HB p. 214. Binanggit ang barangay sa title, pero walang coordinates — hindi pa mahanap sa ground."
           style={{ font: 'inherit', padding: '8px 10px', border: '1px solid var(--rule)', background: 'var(--paper)', color: 'var(--ink)' }}
         />
       </label>
       <div className="more">
         <button type="button" className="button button-primary" onClick={save}>
-          Save review
+          I-save ang review
         </button>
         {saved && (
           <button type="button" className="button button-quiet" onClick={onRemove}>
-            Remove review
+            Tanggalin ang review
           </button>
         )}
         <span aria-live="polite" className="muted small">
           {saveFailed
-            ? 'Could not save on this device (storage unavailable) — copy your notes before leaving this page.'
+            ? 'Hindi ma-save sa device na ito (hindi available ang storage) — i-copy ang notes mo bago umalis sa page.'
             : justSaved
-              ? 'Saved on this device.'
+              ? 'Na-save sa device na ito.'
               : saved
-                ? `Saved ${date(saved.updatedAt)} — on this device only.`
-                : 'Not submitted anywhere — saved on this device.'}
+                ? `Na-save ${date(saved.updatedAt)} — sa device na ito lang.`
+                : 'Hindi ipinapasa kahit saan — naka-save sa device na ito.'}
         </span>
       </div>
 
       {letterId && (
         <p className="small">
-          Findings to raise? <Link to="/letter/$slug" params={{ slug: letterSlug(letterId) }}>Write to your representative →</Link>
+          May findings na dapat i-raise? <Link to="/letter/$slug" params={{ slug: letterSlug(letterId) }}>Magsulat sa representative mo →</Link>
         </p>
       )}
     </article>

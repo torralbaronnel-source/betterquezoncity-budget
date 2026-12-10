@@ -187,37 +187,37 @@ function LetterBody({
         eyebrow={
           <>
             FY2027<span className="sep">·</span>House Bill 10858<span className="sep">·</span>
-            <Link to="/letter">Write a letter</Link>
+            <Link to="/letter">Magsulat ng letter</Link>
             <span className="sep">·</span>
             {card.label}
           </>
         }
-        title={`${card.label}: letter to ${n} representative${n === 1 ? '' : 's'}`}
+        title={`${card.label}: letter para sa ${n} representative${n === 1 ? '' : 's'}`}
       >
         <p>
-          A letter to the {n} representative{n === 1 ? '' : 's'} of the districts the{' '}
-          {card.offices.map((o) => o.name).join(' and ')} serves, on the projects the House bill
-          lists for that office. Download it, fill in the
-          parts in [square brackets], sign with your barangay mates on the signature sheet, and
-          send it to the House address printed in the letter.
+          Letter para sa {n} representative{n === 1 ? '' : 's'} ng districts na pinaglilingkuran ng{' '}
+          {card.offices.map((o) => o.name).join(' and ')}, tungkol sa projects na nakalista sa House bill
+          para sa opisina na iyon. I-download ito, punan ang
+          mga bahagi sa [square brackets], lagdaan kasama ang mga kabarangay mo sa signature sheet, at
+          ipadala sa House address na nakasulat sa letter.
         </p>
       </PageHead>
 
       <div className="lt-layout">
         <aside className="lt-side">
           <div className="lt-box">
-            <h2>Download</h2>
+            <h2>I-download</h2>
             <div className="lt-btns">
               <button type="button" className="lt-btn is-primary" onClick={() => window.print()}>
-                PDF<span>to print and sign</span>
+                PDF<span>para i-print at lagdaan</span>
               </button>
               <button type="button" className="lt-btn" onClick={download}>
-                Text<span>to edit</span>
+                Text<span>para i-edit</span>
               </button>
             </div>
             <p>
-              The text file opens in Word, Google Docs or any editor. Print saves as PDF from
-              your browser dialog.
+              Magbubukas ang text file sa Word, Google Docs, o anumang editor. Ang print ay nagse-save
+              bilang PDF mula sa browser dialog mo.
             </p>
             <p>
               <button
@@ -235,22 +235,22 @@ function LetterBody({
                   }
                 }}
               >
-                {copied ? 'Copied' : 'Copy text'}
+                {copied ? 'Na-copy na' : 'I-copy ang text'}
               </button>
               <span aria-live="polite">
-                {copyFailed && <span className="muted small">Copy failed — use the Text download instead.</span>}
+                {copyFailed && <span className="muted small">Hindi na-copy — gamitin na lang ang Text download.</span>}
               </span>
             </p>
           </div>
 
           <div className="lt-box">
-            <h2>Recipients</h2>
+            <h2>Mga pagtatanggap (recipients)</h2>
             <ul className="lt-recipients">
               {recipients.map((r) => (
                 <li key={r.districtLabel}>
                   <strong>
-                    {r.name ?? 'Name not listed'}
-                    {r.own && <span className="lt-own">your district</span>}
+                    {r.name ?? 'Walang nakalistang pangalan'}
+                    {r.own && <span className="lt-own">district mo ito</span>}
                   </strong>
                   <span>{r.districtLabel}</span>
                 </li>
@@ -259,13 +259,13 @@ function LetterBody({
           </div>
 
           <div className="lt-box">
-            <h2>How to send it</h2>
+            <h2>Paano ipadala</h2>
             <ol className="lt-steps">
-              <li>Fill in every part in [square brackets]: your name, address, contact details, and date.</li>
-              <li>Print it, or edit the text file first. Sign above your printed name.</li>
-              <li>Ask neighbors to sign the signature sheet (20 lines) and attach it.</li>
-              <li>Send the signed letter and annexes to the House address in the letter — by mail, courier, or hand delivery to the representative&apos;s office. Keep a copy.</li>
-              <li>Share the reply with your community and post it where others can read it.</li>
+              <li>Punan bawat bahagi sa [square brackets]: pangalan mo, address, contact details, at petsa.</li>
+              <li>I-print ito, o i-edit muna ang text file. Lagdaan sa ibabaw ng nakaprint mong pangalan.</li>
+              <li>Papirmahin ang mga kapitbahay mo sa signature sheet (20 lines) at ikabit ito.</li>
+              <li>Ipadala ang nilagdaang letter at annexes sa House address sa letter — sa pamamagitan ng mail, courier, o hand delivery sa opisina ng representative. Magtabi ng kopya.</li>
+              <li>Ibahagi ang sagot sa community mo at i-post ito kung saan mababasa ng iba.</li>
             </ol>
           </div>
         </aside>
@@ -274,11 +274,10 @@ function LetterBody({
       </div>
 
       <p className="fine lt-source-note">
-        Source: NEP FY2027 and House Bill 10858 via the BetterGov.ph Budget API. Prepared with
-        the Better Quezon City budget portal; sending the letter is yours to do. Official
-        complaints and records requests also go through the House, the DPWH, and the Freedom of
-        Information portal.{' '}
-        <External href="https://betterquezoncity.org/government">This district on Better Quezon City</External>
+        Source: NEP FY2027 at House Bill 10858 sa pamamagitan ng BetterGov.ph Budget API. Inihanda
+        ng Better Quezon City budget portal; ikaw ang magpapadala ng letter. Ang opisyal na reklamo
+        at records requests ay sa House, DPWH, at Freedom of Information portal din.{' '}
+        <External href="https://betterquezoncity.org/government">Ang district na ito sa Better Quezon City</External>
       </p>
     </>
   );

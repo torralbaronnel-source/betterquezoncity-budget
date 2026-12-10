@@ -33,11 +33,11 @@ export default function IndicatorsPage() {
 
   return (
     <main className="page main">
-      <PageHead eyebrow={<>Indicators<span className="sep">·</span>Quezon City</>} title="Quezon City beside its budget">
+      <PageHead eyebrow={<>Indicators<span className="sep">·</span>Quezon City</>} title="Quezon City katabi ng budget nito">
         <p>
-          People first, then pesos: the PSA census counts for Quezon City beside the Budget API totals this portal
-          scopes. Per-person figures divide the infrastructure lines in scope by the 2024 population — a scale marker,
-          not the whole city budget.
+          Tao muna, tapos pesos: ang PSA census counts para sa Quezon City katabi ng Budget API totals
+          na saklaw ng portal na ito. Hinahati ng per-person figures ang in-scope infrastructure lines
+          sa 2024 population — scale marker ito, hindi ang buong city budget.
         </p>
       </PageHead>
 

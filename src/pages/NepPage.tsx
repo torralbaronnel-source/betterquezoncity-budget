@@ -22,11 +22,11 @@ export default function NepPage() {
   const [shown, setShown] = useState(PAGE);
   return (
     <main className="page main">
-      <PageHead eyebrow={<>NEP 2027<span className="sep">·</span>Quezon City</>} title="The budget as submitted">
+      <PageHead eyebrow={<>NEP 2027<span className="sep">·</span>Quezon City</>} title="Ang budget ayon sa isinumite">
         <p>
-          The National Expenditure Program is the President’s proposed budget, submitted to Congress each August. These
-          are the Quezon City lines it carries — the starting point every later version is measured against. A proposal,
-          not yet a law.
+          Ang National Expenditure Program ay proposed budget ng Presidente, isinusumite sa Congress
+          tuwing August. Ito ang Quezon City lines na dala nito — ang starting point na sinusukat ng
+          bawat kasunod na version. Proposal ito, hindi pa batas.
         </p>
       </PageHead>
       <NepContext />
