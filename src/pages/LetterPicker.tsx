@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { Await } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
 import { usePortal } from '../lib/portal-context';
-import { letterSlug } from '../lib/letter';
+import { letterSlug } from '../lib/letter-slug';
 
 export default function LetterPicker() {
   const { districts, config } = usePortal();

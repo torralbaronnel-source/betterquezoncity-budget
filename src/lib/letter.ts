@@ -19,13 +19,7 @@ import { phpFull } from './format';
  * letter asks.
  */
 
-export function letterSlug(districtId: string): string {
-  return districtId
-    .replace(/^leg:/, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
+export { letterSlug } from './letter-slug';
 
 export const LETTER_CREDIT = 'People’s Budget Coalition and BetterGov.ph · Better Quezon City';
 

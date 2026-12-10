@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearch } from '@tanstack/react-router';
 import type { BridgeGroup, DatasetInfo, Disclaimer, GroupInfo } from '../api/types';
 import { BRIDGE_GROUPS } from '../api/types';
@@ -6,7 +6,39 @@ import { shortNameOf, type DatasetKey } from '../config';
 import { Await, Disclaimers, ReasonTags, StatusChip } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
 import OfficesSection from '../components/OfficesSection';
-import SenateSection from '../components/SenateSection';
+
+// Senate snapshot data (~200KB) is below the fold on Home: lazy-load the
+// section chunk only when it approaches the viewport (placeholder reserves
+// height meanwhile, so no layout shift).
+const SenateSection = lazy(() => import('../components/SenateSection'));
+
+function SenateBelowFold() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '800px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+  if (!near) return <div ref={ref} style={{ minHeight: 380 }} aria-hidden="true" />;
+  return (
+    <div ref={ref}>
+      <Suspense fallback={<div style={{ minHeight: 380 }} aria-hidden="true" />}>
+        <SenateSection />
+      </Suspense>
+    </div>
+  );
+}
 import { projectsCsv, downloadText } from '../lib/csv';
 import { count, php, phpDelta, plural } from '../lib/format';
 import { usePortal } from '../lib/portal-context';
@@ -162,7 +194,7 @@ function Projects({ scope, datasets }: { scope: ScopeResult; datasets: DatasetIn
 
       <OfficesSection />
 
-      <SenateSection />
+      <SenateBelowFold />
 
       <section className="section" aria-labelledby="groups-h">
         <h2 id="groups-h" className="section-h">What the House bill did to them</h2>

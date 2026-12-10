@@ -16,7 +16,7 @@ import { BRIDGE_GROUPS } from '../api/types';
 import { count, php, phpDelta, plural } from '../lib/format';
 import { usePortal } from '../lib/portal-context';
 import { bataswatchBillUrl, billRoleLabel, qcRepBillsQueryOptions } from '../lib/juris';
-import { letterSlug } from '../lib/letter';
+import { letterSlug } from '../lib/letter-slug';
 import type { QueryReport, ScopedProject } from '../lib/scope';
 import { Await, External } from './Bits';
 
