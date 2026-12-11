@@ -28,9 +28,9 @@ permissions:
   pull-requests: write
   issues: write
 
-concurrency:
-  group: pr-triage-${{ github.event.issue.number || github.event.pull_request.number }}
-  cancel-in-progress: true
+# NOTE: no top-level `concurrency:` block — its group expression made every
+# run fail with startup_failure (0 jobs) since introduction. Fixed 2026-12-11
+# by removing it; do not re-add without testing on a fresh PR.
 
 jobs:
   triage:
