@@ -171,6 +171,26 @@ function Programs({ result, placeList }: { result: GaaResult; placeList: string 
   const totals = useMemo(() => gaaYearTotals(all), [all]);
   const maxTotal = Math.max(1, ...totals.map((t) => t.amount));
 
+  // Per-department view over the same rows: programs naming the place,
+  // grouped by department. Amounts are for the latest enacted year only —
+  // years are never added together anywhere on this page.
+  const deptSummary = useMemo(() => {
+    const latest = String(LAST);
+    const byDept = new Map<string, { label: string; rows: number; fundedLatest: number; amountLatest: number }>();
+    for (const r of all) {
+      const agg = byDept.get(r.department_id) ?? { label: departmentShort(r.department), rows: 0, fundedLatest: 0, amountLatest: 0 };
+      agg.rows += 1;
+      if (hasYear(r, latest)) {
+        agg.fundedLatest += 1;
+        agg.amountLatest += r.years[latest]?.amount ?? 0;
+      }
+      byDept.set(r.department_id, agg);
+    }
+    return [...byDept.entries()]
+      .map(([id, d]) => ({ id, ...d }))
+      .sort((a, b) => b.amountLatest - a.amountLatest || b.rows - a.rows);
+  }, [all]);
+
   const params = useSearch({ strict: false }) as Record<string, unknown>;
   const navigate = useNavigate();
   const textParam = (key: string) => typeof params[key] === 'string' ? params[key] as string : '';
@@ -250,6 +270,49 @@ function Programs({ result, placeList }: { result: GaaResult; placeList: string 
           ))}
         </div>
         <p className="fine">Each year’s total covers only that year’s programs that name {placeList}. Years are shown side by side, not added up.</p>
+      </section>
+
+      <section className="section" aria-labelledby="gaa-dept-h">
+        <h2 id="gaa-dept-h" className="section-h">Ayon sa department — enacted programs na bumabanggit sa {placeList}</h2>
+        <p className="section-lede">
+          Lahat ng departments na may program o project na nagbabanggit sa {placeList} sa GAA {FIRST}–{LAST}.
+          Ang halaga ay para sa {LAST} lang (pinakabagong enacted year) — hindi pinagsasama ang taon-taon.
+          Pindutin ang department para makita ang programs nito sa listahan sa ibaba.
+        </p>
+        <div className="table-wrap">
+          <table className="data-table">
+            <caption>Programs naming {placeList} by department ({FIRST}–{LAST} GAA); amounts for {LAST} only</caption>
+            <thead>
+              <tr>
+                <th scope="col">Department</th>
+                <th scope="col">Programs naming {placeList}</th>
+                <th scope="col">Funded in {LAST}</th>
+                <th scope="col">{LAST} appropriation</th>
+              </tr>
+            </thead>
+            <tbody>
+              {deptSummary.map((d) => (
+                <tr key={d.id}>
+                  <th scope="row">
+                    <button
+                      type="button"
+                      className="link-button"
+                      onClick={() => {
+                        setParam('dept', d.id);
+                        document.getElementById('programs')?.scrollIntoView({ block: 'start' });
+                      }}
+                    >
+                      {d.label}
+                    </button>
+                  </th>
+                  <td>{count(d.rows)}</td>
+                  <td>{count(d.fundedLatest)}</td>
+                  <td className="num" title={phpFull(d.amountLatest)}>{d.amountLatest > 0 ? php(d.amountLatest) : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section className="section" id="programs" aria-labelledby="gaa-list-h">
