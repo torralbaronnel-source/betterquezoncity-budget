@@ -12,13 +12,15 @@ name: PR triage
 #                 Missing labels are created on demand (see .github/labels.yml)
 # Projects/Milestone have no auto-link here — set them in the sidebar gear.
 #
-# Uses pull_request_target so it also runs (with a write token) on PRs
-# opened from forks. Safe: this workflow never checks out or executes
-# PR code — it only calls the GitHub API. It starts working once this
-# file is on `main`.
+# Uses the plain `pull_request` event (NOT pull_request_target): GitHub's
+# default Actions event policy blocks pull_request_target on public repos
+# (every run startup-failed). Same-repo and Dependabot PRs get a write token
+# and triage fully; fork PRs get a read-only token, so write calls below are
+# wrapped to warn-and-skip instead of failing. This workflow never checks
+# out or executes PR code — it only calls the GitHub API.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened]
   issues:
     types: [opened]
@@ -28,9 +30,10 @@ permissions:
   pull-requests: write
   issues: write
 
-# NOTE: no top-level `concurrency:` block — its group expression made every
-# run fail with startup_failure (0 jobs) since introduction. Fixed 2026-12-11
-# by removing it; do not re-add without testing on a fresh PR.
+# NOTE: no top-level `concurrency:` block (removed 2026-12-11 while
+# diagnosing startup failures — turned out to be GitHub's default
+# pull_request_target policy block, not concurrency). Re-adding one is
+# fine if tested on a fresh PR.
 
 jobs:
   triage:
@@ -133,21 +136,28 @@ jobs:
             // manual ones like needs-changes/blocked) so they exist in the
             // repo and can be picked from the sidebar gear. Only the
             // `wanted` set below is auto-applied.
-            for (const name of Object.keys(LABELS)) await ensureLabel(name);
+            // Writes below need a write token (same-repo PRs). On fork PRs
+            // `pull_request` runs get a read-only token: warn and skip the
+            // cosmetic triage writes instead of failing the run.
+            try {
+              for (const name of Object.keys(LABELS)) await ensureLabel(name);
 
-            if (wanted.size) {
-              for (const name of wanted) await ensureLabel(name);
-              await github.rest.issues.addLabels({
-                owner, repo, issue_number: number, labels: [...wanted],
+              if (wanted.size) {
+                for (const name of wanted) await ensureLabel(name);
+                await github.rest.issues.addLabels({
+                  owner, repo, issue_number: number, labels: [...wanted],
+                });
+                core.info(`Labels: ${[...wanted].join(', ')}`);
+              }
+
+              // Assignees sidebar: the maintainer — i.e. yourself when
+              // you are also the author ("assign yourself").
+              await github.rest.issues.addAssignees({
+                owner, repo, issue_number: number, assignees: [MAINTAINER],
               });
-              core.info(`Labels: ${[...wanted].join(', ')}`);
+            } catch (err) {
+              core.warning(`Triage writes skipped (read-only token?): ${err.message}`);
             }
-
-            // Assignees sidebar: the maintainer — i.e. yourself when
-            // you are also the author ("assign yourself").
-            await github.rest.issues.addAssignees({
-              owner, repo, issue_number: number, assignees: [MAINTAINER],
-            });
 
             // Reviewers sidebar: GitHub forbids requesting a review
             // from the PR author, so this only fires on PRs from
