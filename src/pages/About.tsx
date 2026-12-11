@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import type { Disclaimer, Overview } from '../api/types';
 import { shortNameOf } from '../config';
-import { Await, Disclaimers, External } from '../components/Bits';
+import { Await, Disclaimers, External, safeHref } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
 import { count, date, plural } from '../lib/format';
 import { SOURCE_CODE_URL } from '../lib/links';
@@ -135,7 +135,7 @@ function AboutView({ scope, overview }: { scope: ScopeResult; overview: Overview
           {overview.documents.map((d) => (
             <li key={d.key}>
               <External href={d.pdf_url}>{d.title}</External>
-              {d.source_url && <span className="muted small"> · <a href={d.source_url} target="_blank" rel="noopener">where it was published</a></span>}
+              {d.source_url && safeHref(d.source_url) && <span className="muted small"> · <a href={d.source_url} target="_blank" rel="noopener">where it was published</a></span>}
             </li>
           ))}
         </ul>
