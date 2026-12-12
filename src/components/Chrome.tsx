@@ -240,57 +240,93 @@ function NavDropdown({
 export function Footer() {
   const { config, scope, client } = usePortal();
   const meta = scope.status === 'ready' ? scope.value.meta : null;
+  const year = new Date().getFullYear();
   return (
     <footer className="footer">
-      <div className="page footer-inner">
-        <p className="footer-source">
-          Source: NEP FY 2027 and House Bill 10858 · via the BetterGov.ph Budget API
-          {meta && <> · data built {date(meta.built_at)}</>}
-        </p>
-        {meta && <p className="footer-notice">{meta.notice}</p>}
-        <ul className="footer-links">
-          <li>
-            <span className="label">This portal</span>
-            <span>
-              {shortNameOf(config)}, run by{' '}
-              {config.operator.url ? (
-                <a href={config.operator.url} target="_blank" rel="noopener">{config.operator.name}</a>
-              ) : (
-                config.operator.name
-              )}
-              {config.operator.email && (
-                <> · <a href={`mailto:${config.operator.email}`}>{config.operator.email}</a></>
-              )}
+      <div className="page footer-grid-b">
+        <div className="footer-brand-col">
+          <div className="footer-logo-row">
+            {config.logo && <img src={config.logo} alt="" className="footer-b-logo" width={102} height={64} />}
+            <span className="footer-b-name">
+              <span>Better</span>
+              <span>
+                Quezon City<span className="footer-org">.org</span>
+              </span>
             </span>
-          </li>
-          <li>
-            <span className="label">Reference</span>
-            <span>
-              <Link to="/methodology">Methodology</Link> · <Link to="/glossary">Glossary</Link> ·{' '}
-              <Link to="/learn">Learn</Link> · <Link to="/explore">Explore</Link> ·{' '}
-              <Link to="/leaderboard">Leaderboards</Link> · <Link to="/redflags">Red flags</Link> ·{' '}
-              <Link to="/citizen-reports">Citizen reports</Link> · <Link to="/indicators">Indicators</Link> ·{' '}
-              <Link to="/nep">NEP 2027</Link> · <Link to="/contractors">Contractors</Link> · <Link to="/docs">API docs</Link> ·{' '}
-              <Link to="/disclaimer">Disclaimer</Link> · <Link to="/terms">Terms</Link>
-            </span>
-          </li>
-          <li>
-            <span className="label">Main portal</span>
-            <a href="https://betterquezoncity.org" target="_blank" rel="noopener">Better Quezon City ↗</a>
-          </li>
-          <li>
-            <span className="label">Every project, nationwide</span>
-            <a href={NATIONAL_URL} target="_blank" rel="noopener">betterquezoncity.org/budget ↗</a>
-          </li>
-          <li>
-            <span className="label">Data</span>
-            <a href={`${client.base}/docs`} target="_blank" rel="noopener">Budget API and MCP ↗</a>
-          </li>
-          <li>
-            <span className="label">Open source</span>
-            <a href={SOURCE_CODE_URL} target="_blank" rel="noopener">Fork this portal for your LGU or DPWH office ↗</a>
-          </li>
-        </ul>
+          </div>
+          <p>
+            Transparent access to Quezon City&apos;s national budget projects — amounts, source
+            documents, and public funds, from official public records.
+          </p>
+          {meta && <p className="footer-notice">{meta.notice}</p>}
+          <div className="footer-socials">
+            <a href={SOURCE_CODE_URL} target="_blank" rel="noopener" aria-label="Source code on GitHub">
+              <span aria-hidden="true" className="footer-soc-code">&lt;/&gt;</span>
+            </a>
+            {config.operator.email && (
+              <a href={`mailto:${config.operator.email}`} aria-label="Email the maintainer">
+                <span aria-hidden="true">✉</span>
+              </a>
+            )}
+            <a href="https://betterquezoncity.org" target="_blank" rel="noopener" aria-label="Better Quezon City main portal">
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+        <nav aria-label="Quick links">
+          <p className="footer-heading-b">Quick Links</p>
+          <ul>
+            <li><Link to="/methodology">Methodology</Link></li>
+            <li><Link to="/glossary">Glossary</Link></li>
+            <li><Link to="/learn">Learn</Link></li>
+            <li><Link to="/explore">Explore</Link></li>
+            <li><Link to="/leaderboard">Leaderboards</Link></li>
+            <li><Link to="/redflags">Red flags</Link></li>
+            <li><Link to="/citizen-reports">Citizen reports</Link></li>
+            <li><Link to="/indicators">Indicators</Link></li>
+          </ul>
+        </nav>
+        <nav aria-label="Resources">
+          <p className="footer-heading-b">Resources</p>
+          <ul>
+            <li><Link to="/nep">NEP 2027</Link></li>
+            <li><Link to="/contractors">Contractors</Link></li>
+            <li><a href={`${client.base}/docs`} target="_blank" rel="noopener">Budget API docs ↗</a></li>
+            <li><Link to="/disclaimer">Disclaimer</Link></li>
+            <li><Link to="/terms">Terms</Link></li>
+            <li><a href="https://betterquezoncity.org" target="_blank" rel="noopener">Main portal ↗</a></li>
+            <li><a href={NATIONAL_URL} target="_blank" rel="noopener">Every project, nationwide ↗</a></li>
+          </ul>
+        </nav>
+        <div className="footer-rail">
+          <p className="footer-cost">
+            Cost to the People of Quezon City = <strong>₱0</strong>
+          </p>
+          <a className="footer-pill" href="https://betterquezoncity.org/feedback" target="_blank" rel="noopener">
+            <span aria-hidden="true">✉</span> Send a correction
+          </a>
+          <a className="footer-pill" href={SOURCE_CODE_URL} target="_blank" rel="noopener">
+            <span aria-hidden="true" className="footer-soc-code">&lt;/&gt;</span> Contribute code with us
+          </a>
+          <a className="footer-partner" href="https://bettergov.ph" target="_blank" rel="noopener" aria-label="BetterGov.ph portal">
+            <img src={BETTERGOV_LOGO} alt="BetterGov.ph" width={128} height={33} />
+          </a>
+        </div>
+      </div>
+      <div className="page footer-bottom-b">
+        <span>
+          © {year} BetterQuezonCity.org · MIT License · Source: NEP FY 2027 and House Bill 10858 via
+          the BetterGov.ph Budget API{meta && <> · data built {date(meta.built_at)}</>}
+        </span>
+        <span>
+          Run by{' '}
+          {config.operator.url ? (
+            <a href={config.operator.url} target="_blank" rel="noopener">{config.operator.name}</a>
+          ) : (
+            config.operator.name
+          )}{' '}
+          · <a href={SOURCE_CODE_URL} target="_blank" rel="noopener">Fork this portal ↗</a>
+        </span>
       </div>
     </footer>
   );
