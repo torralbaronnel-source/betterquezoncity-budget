@@ -76,13 +76,17 @@ describe("Budget comparison rules", () => {
     expect(phpDelta(0)).toBe("no change");
   });
 
-  it("keeps the two named DPWH offices, six districts, and no exclusions", () => {
+  it("keeps the two named DPWH offices, six districts, and only the documented Lucena exclusion", () => {
     expect(portalConfig.scope.offices).toEqual([
       "Quezon City 1st District Engineering Office",
       "Quezon City 2nd District Engineering Office",
     ]);
     expect(portalConfig.scope.districts).toHaveLength(6);
-    expect(portalConfig.scope.exclude).toEqual([]);
+    // The House bill puts a Lucena City line under the QC 2nd DEO (NCR).
+    // It is excluded with a reason, never hidden silently.
+    expect(portalConfig.scope.exclude).toHaveLength(1);
+    expect(portalConfig.scope.exclude?.[0]?.key).toBe("dpwh:house-reading:6319");
+    expect(portalConfig.scope.exclude?.[0]?.reason).toMatch(/Lucena/);
   });
 });
 
