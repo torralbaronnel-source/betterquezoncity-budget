@@ -7,3 +7,9 @@ updates:
     open-pull-requests-limit: 3
     commit-message:
       prefix: "chore(deps)"
+    # Major bumps deferred deliberately (revisit manually):
+    # - eslint-plugin-react-hooks 7.x is two majors up; needs a lint run
+    #   to validate (CI build does not run lint).
+    ignore:
+      - dependency-name: "eslint-plugin-react-hooks"
+        update-types: ["version-update:semver-major"]
