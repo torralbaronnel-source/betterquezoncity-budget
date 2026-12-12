@@ -27,7 +27,13 @@ export default defineConfig({
       'leg:quezon-city:1st', 'leg:quezon-city:2nd', 'leg:quezon-city:3rd',
       'leg:quezon-city:4th', 'leg:quezon-city:5th', 'leg:quezon-city:6th',
     ],
-    exclude: [],
+    exclude: [
+      {
+        key: 'dpwh:house-reading:6319',
+        reason:
+          'The House bill lists this line (PHP 25M, page 458) under the Quezon City 2nd DEO with region NCR, but its title says Barangay Ibabang Talim, Lucena City - Lucena is in Quezon province (Region IV-A), not Quezon City. The office and region in the source look wrong, so the line is left out rather than shown as QC money. Kept on the About page with this reason until the source is corrected.',
+      },
+    ],
   },
   reporting: { enabled: false },
 });
