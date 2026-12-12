@@ -13,3 +13,8 @@ updates:
     ignore:
       - dependency-name: "eslint-plugin-react-hooks"
         update-types: ["version-update:semver-major"]
+      # vite 8.4.2 breaks the build with the current rolldown/TanStack stack
+      # (InvalidArg: optimizeModulePreloadRelativePaths). Blocked until the
+      # stack is updated deliberately; later 8.x patches may re-propose.
+      - dependency-name: "vite"
+        versions: ["8.4.2"]
