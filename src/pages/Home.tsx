@@ -8,8 +8,10 @@ import { PageHead } from '../components/Chrome';
 import OfficesSection from '../components/OfficesSection';
 
 // Senate snapshot data (~200KB) is below the fold on Home: lazy-load the
-// section chunk only when it approaches the viewport (placeholder reserves
-// height meanwhile, so no layout shift).
+// section chunk only when it approaches the viewport. The placeholder uses
+// .senate-reserve (app.css) — measured rendered heights per breakpoint
+// (613px desktop / 783px tablet / 1,344px mobile); the previous flat 380px
+// guess let the section shove everything below it down ~760px mid-scroll.
 const SenateSection = lazy(() => import('../components/SenateSection'));
 
 function SenateBelowFold() {
@@ -30,10 +32,10 @@ function SenateBelowFold() {
     io.observe(el);
     return () => io.disconnect();
   }, [near]);
-  if (!near) return <div ref={ref} style={{ minHeight: 380 }} aria-hidden="true" />;
+  if (!near) return <div ref={ref} className="senate-reserve" aria-hidden="true" />;
   return (
     <div ref={ref}>
-      <Suspense fallback={<div style={{ minHeight: 380 }} aria-hidden="true" />}>
+      <Suspense fallback={<div className="senate-reserve" aria-hidden="true" />}>
         <SenateSection />
       </Suspense>
     </div>

@@ -161,7 +161,7 @@ function ReviewList({
     return ok;
   };
 
-  // Full national member-status map (all DPWH projects), fetched lazily as a
+  // Slim status asset (QC traces + national totals), fetched lazily as a
   // static asset; member lookups prefer it over the bundled QC snapshot.
   const allStatusQuery = useQuery({
     queryKey: ['reviews-status-all'],
@@ -178,12 +178,19 @@ function ReviewList({
   const nationalTotals = useMemo(() => {
     const data = allStatusQuery.data;
     if (!data) return null;
-    const verdicts = { satisfactory: 0, needs_attention: 0, needs_immediate_attention: 0 };
-    for (const m of Object.values(data.data)) {
-      if (m.verdicts) {
-        verdicts.satisfactory += m.verdicts.satisfactory;
-        verdicts.needs_attention += m.verdicts.needs_attention;
-        verdicts.needs_immediate_attention += m.verdicts.needs_immediate_attention;
+    // Totals are precomputed in the slim asset at snapshot time. The loop
+    // fallback only stays correct for an old full-map asset (its data held
+    // every national project); on a slim asset without totals it would sum
+    // QC rows only, so it is used solely when totals are absent.
+    let verdicts = data.totals?.verdicts;
+    if (!verdicts) {
+      verdicts = { satisfactory: 0, needs_attention: 0, needs_immediate_attention: 0 };
+      for (const m of Object.values(data.data)) {
+        if (m.verdicts) {
+          verdicts.satisfactory += m.verdicts.satisfactory;
+          verdicts.needs_attention += m.verdicts.needs_attention;
+          verdicts.needs_immediate_attention += m.verdicts.needs_immediate_attention;
+        }
       }
     }
     return { meta: data.meta, verdicts, generatedAt: data.fetchedAt };

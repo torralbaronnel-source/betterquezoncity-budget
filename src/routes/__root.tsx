@@ -100,7 +100,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: "https://budget.betterquezoncity.org/og-image.png" },
-      { name: "twitter:card", content: "summary" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -116,11 +115,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+const WEBSITE_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Quezon City Budget Transparency Portal",
+  url: "https://budget.betterquezoncity.org",
+  inLanguage: "en-PH",
+  publisher: {
+    "@type": "Organization",
+    name: "Better Quezon City",
+    url: "https://betterquezoncity.org",
+  },
+});
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
         <HeadContent />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: WEBSITE_LD }} />
       </head>
       <body>
         {children}

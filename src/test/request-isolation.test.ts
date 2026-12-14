@@ -10,7 +10,14 @@ afterEach(() => {
 });
 
 describe("Server request isolation", () => {
-  it("does not reuse an API request promise between server renders", async () => {
+  // Intentional behaviour change: SSR renders now share the client's TTL
+  // memo (public, read-only API data; TTL matches the React Query
+  // staleTime). Sharing cuts a warm SSR page from ~13 API calls to zero —
+  // the previous per-request isolation made TTFB pay full API latency on
+  // every page view. Isolation still holds where it matters: different
+  // client instances (scripts/tests) never share, failures are evicted,
+  // and entries expire after the TTL.
+  it("reuses an API request promise between server renders within the TTL, then refetches", async () => {
     vi.stubGlobal("window", undefined);
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
       new Response(JSON.stringify({ data: {} }), {
@@ -23,9 +30,18 @@ describe("Server request isolation", () => {
     const first = client.overview();
     const second = client.overview();
 
-    expect(first).not.toBe(second);
+    expect(second).toBe(first);
     await Promise.all([first, second]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    // After the TTL (5 min, matching query staleTime) the entry is stale
+    // and the next call really refetches.
+    const now = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 6 * 60 * 1000);
+    const third = client.overview();
+    expect(third).not.toBe(first);
+    await third;
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    now.mockRestore();
   });
 
   it("still reuses an API request promise in the browser", async () => {

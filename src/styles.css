@@ -1,5 +1,9 @@
 @import "tailwindcss" source(none);
 @source "../src";
+/* The shadcn ui/ components are scaffolding no page imports (verified: zero
+   non-ui imports) — scanning them generated ~60KB of utilities for dead
+   components into the render-blocking CSS. Exclude until one is used. */
+@source not "../src/components/ui";
 @import "tw-animate-css";
 @import "./styles/app.css";
 

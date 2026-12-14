@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "prebuild": "node scripts/fetch-senate-qc.mjs && node scripts/fetch-reviews-qc.mjs",
+    "prebuild": "node scripts/fetch-senate-qc.mjs && node scripts/fetch-reviews-qc.mjs && node scripts/generate-sitemap.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
@@ -51,6 +51,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.101.1",
     "@tanstack/react-router": "1.170.42",
+    "@tanstack/react-router-ssr-query": "^1.167.3",
     "@tanstack/react-start": "1.168.61",
     "@tanstack/router-plugin": "1.168.43",
     "class-variance-authority": "^0.7.1",

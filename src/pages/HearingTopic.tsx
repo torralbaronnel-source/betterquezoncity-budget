@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from '@tanstack/react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { External, safeHref } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
 import { date } from '../lib/format';
 import {
   HEARING_STATUS_LABELS,
-  getHearingTopic,
   getTranscript,
+  hearingTopicQueryOptions,
   type TranscriptSegment,
 } from '../lib/hearings';
 
@@ -28,11 +28,9 @@ export default function HearingTopic() {
     setTranscriptError(null);
   }, [videoId, index]);
 
-  const query = useQuery({
-    queryKey: ['hearing-topic', videoId, index],
-    queryFn: () => getHearingTopic(videoId, index),
-    enabled: videoId !== '' && Number.isInteger(index) && index >= 0,
-  });
+  // Suspense matching the route loader (see HearingVideo): hydration-safe;
+  // the loader throws notFound() for unknown topics.
+  const query = useSuspenseQuery(hearingTopicQueryOptions(videoId, index));
 
   const topic = query.data;
 
@@ -70,22 +68,6 @@ export default function HearingTopic() {
       <p className="crumbs">
         <Link to="/hearings">← All hearing matches</Link>
       </p>
-      {query.isLoading && <p className="state">Loading hearing topic…</p>}
-      {query.error && (
-        (query.error as { status?: number })?.status === 404 ? (
-          <p className="state">This hearing topic does not exist. <Link to="/hearings">Back to hearing matches →</Link></p>
-        ) : (
-        <div className="state" role="alert">
-          <p>
-            <strong>Hearing topic unavailable right now.</strong>{' '}
-            {query.error instanceof Error ? query.error.message : 'Something went wrong.'}
-          </p>
-          <button type="button" className="button button-primary" onClick={() => void query.refetch()}>
-            Try again
-          </button>
-        </div>
-        )
-      )}
       {topic && (
         <>
           <PageHead

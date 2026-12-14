@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canonicalHref, ogUrlFor } from "../lib/seo";
 
 import CitizenReportsPage from "../pages/CitizenReportsPage";
 
@@ -13,8 +14,12 @@ export const Route = createFileRoute("/citizen-reports")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: ogUrlFor("/citizen-reports") },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: canonicalHref("/citizen-reports") }],
   }),
   component: CitizenReportsPage,
 });

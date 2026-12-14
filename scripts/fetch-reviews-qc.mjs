@@ -22,8 +22,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = join(root, 'src', 'qc-data', 'qc-reviews.json');
-// Full national member-review map, served as a static asset and fetched lazily
-// by /review (too large to bundle): every DPWH project with a review status.
+// Slim member-review status asset, served statically and fetched lazily by
+// /review: QC-scope statuses by trace + precomputed national verdict totals.
 const publicPath = join(root, 'public', 'qc-data', 'qc-reviews-status.json');
 
 const REVIEW_JSON = 'https://budget-assets.bettergov.ph/hgab/2027/documents/review.json';
@@ -93,16 +93,45 @@ try {
   };
   console.log(`reviews snapshot: ${rows.length} QC rows (${rows.filter((r) => r.member).length} with member reviews)`);
 
-  // Full national map (all DPWH projects with a status), for /review context.
-  const fullStatus = {
+  // Slim status asset for /review: per-project statuses for QC traces only,
+  // plus national verdict totals precomputed here. The full national map
+  // (~2 MB, ~20k projects) was downloaded and parsed client-side just to
+  // look up ~150 QC traces and sum three counters.
+  const allData = status?.data ?? {};
+  const verdictTotals = { satisfactory: 0, needs_attention: 0, needs_immediate_attention: 0 };
+  for (const m of Object.values(allData)) {
+    if (m?.verdicts) {
+      verdictTotals.satisfactory += m.verdicts.satisfactory ?? 0;
+      verdictTotals.needs_attention += m.verdicts.needs_attention ?? 0;
+      verdictTotals.needs_immediate_attention += m.verdicts.needs_immediate_attention ?? 0;
+    }
+  }
+  const qcData = {};
+  for (const r of rows) {
+    const m = allData[r.trace];
+    if (m) {
+      qcData[r.trace] = {
+        status: m.status,
+        reviews: m.reviews,
+        verdict: m.verdict ?? null,
+        verdicts: m.verdicts ?? null,
+        updatedAt: m.updated_at ?? m.updatedAt ?? null,
+      };
+    }
+  }
+  const slimStatus = {
     fetchedAt: snapshot.fetchedAt,
     meta: status?.meta ?? null,
-    data: status?.data ?? {},
+    totals: { verdicts: verdictTotals },
+    data: qcData,
   };
   mkdirSync(dirname(publicPath), { recursive: true });
-  writeFileSync(`${publicPath}.tmp`, JSON.stringify(fullStatus));
+  writeFileSync(`${publicPath}.tmp`, JSON.stringify(slimStatus));
   renameSync(`${publicPath}.tmp`, publicPath);
-  console.log(`reviews snapshot: full status map -> ${Object.keys(fullStatus.data).length} projects`);
+  console.log(
+    `reviews snapshot: slim status map -> ${Object.keys(qcData).length} QC projects ` +
+      `(national totals from ${Object.keys(allData).length})`,
+  );
 } catch (err) {
   if (existsSync(outPath)) {
     console.warn(`reviews snapshot: FAILED (${err.message}) — keeping committed snapshot`);

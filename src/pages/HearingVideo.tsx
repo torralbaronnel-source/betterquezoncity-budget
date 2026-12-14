@@ -4,61 +4,23 @@
  * /hearings/{id}/topics). Each topic opens its minute page with the
  * timestamped thread and the video embedded at that moment.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
 import { External } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
 import { date } from '../lib/format';
 import {
   HEARING_STATUS_LABELS,
-  getHearingTopics,
-  getHearingVideo,
+  hearingVideoQueryOptions,
 } from '../lib/hearings';
 
 export default function HearingVideoPage() {
   const { videoId } = useParams({ strict: false }) as { videoId: string };
-  const query = useQuery({
-    queryKey: ['hearing-video', videoId],
-    queryFn: async () => {
-      const [video, topics] = await Promise.all([getHearingVideo(videoId), getHearingTopics(videoId)]);
-      return { video, topics };
-    },
-  });
-
-  if (query.isPending) {
-    return (
-      <main className="page main">
-        <div className="state" role="status">
-          <span className="spinner" aria-hidden="true" /> Loading the hearing record from the Budget API…
-        </div>
-      </main>
-    );
-  }
-  if (query.isError || !query.data) {
-    const status = (query.error as { status?: number } | null)?.status;
-    return (
-      <main className="page main">
-        {status === 404 ? (
-          <div className="state">
-            <p>
-              <strong>This hearing does not exist.</strong> The video id is not in the FY2027 hearing records.{' '}
-              <Link to="/hearings">Back to hearing matches →</Link>
-            </p>
-          </div>
-        ) : (
-          <div className="state state-error" role="alert">
-            <p>
-              <strong>Could not load this hearing.</strong>{' '}
-              {query.error instanceof Error ? query.error.message : 'The Budget API could not be reached.'}
-            </p>
-            <button type="button" className="button" onClick={() => void query.refetch()}>
-              Try again
-            </button>
-          </div>
-        )}
-      </main>
-    );
-  }
+  // Suspense (not useQuery): the route loader fetches this record during
+  // SSR and on navigation, SSR/client suspend identically, so hydration
+  // matches. A 404 video id is thrown as notFound() by the loader; other
+  // failures surface through the root error component.
+  const query = useSuspenseQuery(hearingVideoQueryOptions(videoId));
 
   const { video, topics } = query.data;
   const hours = video.durationSeconds ? `${Math.floor(video.durationSeconds / 3600)}h ${Math.floor((video.durationSeconds % 3600) / 60)}m` : null;
