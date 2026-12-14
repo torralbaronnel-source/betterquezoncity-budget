@@ -1,3 +1,5 @@
+import { queryOptions } from '@tanstack/react-query';
+
 import { budgetClient } from './queries';
 
 /**
@@ -234,6 +236,27 @@ export async function getHearingTopics(videoId: string): Promise<HearingTopicSum
     summary: d.summary ?? '',
   }));
 }
+
+/** Shared query options so route loaders (SSR) and pages fetch identically.
+ * staleTime matters: with the default 0, dehydrated loader data is stale on
+ * hydration and the client re-renders in its pending state, mismatching the
+ * server HTML. */
+export const hearingVideoQueryOptions = (videoId: string) =>
+  queryOptions({
+    staleTime: 5 * 60 * 1000,
+    queryKey: ['hearing-video', videoId],
+    queryFn: async () => {
+      const [video, topics] = await Promise.all([getHearingVideo(videoId), getHearingTopics(videoId)]);
+      return { video, topics };
+    },
+  });
+
+export const hearingTopicQueryOptions = (videoId: string, index: number) =>
+  queryOptions({
+    staleTime: 5 * 60 * 1000,
+    queryKey: ['hearing-topic', videoId, index],
+    queryFn: () => getHearingTopic(videoId, index),
+  });
 
 export async function searchHearings(
   q: string,

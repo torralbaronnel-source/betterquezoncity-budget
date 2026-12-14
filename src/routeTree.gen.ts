@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as BicamRouteImport } from './routes/bicam'
 import { Route as BillsRouteImport } from './routes/bills'
 import { Route as CitizenReportsRouteImport } from './routes/citizen-reports'
 import { Route as ContractorsRouteImport } from './routes/contractors'
@@ -51,6 +52,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BicamRoute = BicamRouteImport.update({
+  id: '/bicam',
+  path: '/bicam',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BillsRoute = BillsRouteImport.update({
@@ -213,6 +219,7 @@ const ProjectsDatasetIdRoute = ProjectsDatasetIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/bicam': typeof BicamRoute
   '/bills': typeof BillsRoute
   '/citizen-reports': typeof CitizenReportsRoute
   '/contractors': typeof ContractorsRoute
@@ -248,6 +255,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/bicam': typeof BicamRoute
   '/bills': typeof BillsRoute
   '/citizen-reports': typeof CitizenReportsRoute
   '/contractors': typeof ContractorsRoute
@@ -281,6 +289,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/bicam': typeof BicamRoute
   '/bills': typeof BillsRoute
   '/citizen-reports': typeof CitizenReportsRoute
   '/contractors': typeof ContractorsRoute
@@ -318,6 +327,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/bicam'
     | '/bills'
     | '/citizen-reports'
     | '/contractors'
@@ -353,6 +363,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/bicam'
     | '/bills'
     | '/citizen-reports'
     | '/contractors'
@@ -385,6 +396,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/bicam'
     | '/bills'
     | '/citizen-reports'
     | '/contractors'
@@ -421,6 +433,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  BicamRoute: typeof BicamRoute
   BillsRoute: typeof BillsRoute
   CitizenReportsRoute: typeof CitizenReportsRoute
   ContractorsRoute: typeof ContractorsRoute
@@ -460,6 +473,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bicam': {
+      id: '/bicam'
+      path: '/bicam'
+      fullPath: '/bicam'
+      preLoaderRoute: typeof BicamRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bills': {
@@ -738,6 +758,7 @@ const LetterRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  BicamRoute: BicamRoute,
   BillsRoute: BillsRoute,
   CitizenReportsRoute: CitizenReportsRoute,
   ContractorsRoute: ContractorsRoute,

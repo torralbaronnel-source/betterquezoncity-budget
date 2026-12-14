@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import portalConfig from "../../portal.config";
 import Home from "../pages/Home";
+import { canonicalHref, ogUrlFor } from "../lib/seo";
 
 const title = "Quezon City FY 2027 Budget Projects";
 const description = "Compare every Quezon City project in the FY 2027 NEP and House Bill 10858, with amounts, offices, districts, source pages and CSV downloads.";
@@ -14,12 +14,15 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      ...(portalConfig.siteUrl ? [{ property: "og:url", content: portalConfig.siteUrl }] : []),
+      { property: "og:url", content: ogUrlFor("/") },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
       { name: "twitter:card", content: "summary" },
     ],
-    // Canonical lives only here: siteUrl is the apex domain, so emitting it
-    // from the root route would consolidate every page onto the homepage.
-    links: portalConfig.siteUrl ? [{ rel: "canonical", href: portalConfig.siteUrl }] : [],
+    // Self-canonical on this portal's own host (budget.betterquezoncity.org).
+    // portalConfig.siteUrl is the main-portal apex and must not be used here:
+    // it would consolidate the budget homepage into betterquezoncity.org.
+    links: [{ rel: "canonical", href: canonicalHref("/") }],
   }),
   component: Home,
 });

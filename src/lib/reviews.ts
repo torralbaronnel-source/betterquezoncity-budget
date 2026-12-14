@@ -71,16 +71,23 @@ export function reviewsSnapshotDate(): string {
   return date(REVIEW_SNAPSHOT.fetchedAt);
 }
 
-/** Full national member-status map (all DPWH projects), served as a static asset. */
+/**
+ * Slim status asset served as a static file: member statuses for QC traces
+ * only, plus national verdict totals precomputed at snapshot time (the
+ * script sums the full national map so the client never downloads it).
+ */
 export interface AllMemberStatuses {
   fetchedAt: string;
   meta: { generated_at?: string; reviews?: number; auto?: number; projects?: number } | null;
+  totals?: {
+    verdicts: { satisfactory: number; needs_attention: number; needs_immediate_attention: number };
+  } | null;
   data: Record<string, MemberReviewStatus>;
 }
 
 let allStatusPromise: Promise<AllMemberStatuses> | null = null;
 
-/** Lazily fetch the full status map once per page session (static asset, ~2 MB). */
+/** Lazily fetch the slim status asset once per page session (static asset, ~20 KB). */
 export function fetchAllMemberStatuses(): Promise<AllMemberStatuses> {
   allStatusPromise ??= fetch(`${import.meta.env.BASE_URL}qc-data/qc-reviews-status.json`, {
     headers: { accept: 'application/json' },

@@ -743,7 +743,9 @@ code { font-family: var(--font-mono); font-size: 0.9em; background: var(--paper-
 }
 
 /* Sticky subnav offsets: wrapped bar and wide review panel clearance. */
-html { scroll-padding-top: 64px; }
+/* scrollbar-gutter: reserve the gutter so a scrollbar appearing after data
+   loads (SSR shell height changes) cannot narrow the layout (CLS). */
+html { scroll-padding-top: 64px; scrollbar-gutter: stable; }
 @media (max-width: 1200px) {
   .review-panel { top: 104px; }
 }
@@ -756,4 +758,27 @@ html { scroll-padding-top: 64px; }
   .nav-menu { left: auto; right: 0; max-width: calc(100vw - 16px); }
   .nav-drop:first-child .nav-menu { left: 0; right: auto; }
   .nav-menu a { white-space: normal; }
+}
+
+/* CLS reserves (measured rendered heights, incl. section margins): the
+   district bills block loads async after hydration (~272px desktop /
+   ~256px tablet / ~354px mobile per district — titles clamp to 3 lines so
+   heights stay in a narrow band); the Home Senate section lazy-loads its
+   chunk on approach (709 / 879 / 1,476px occupied). Reserving these heights
+   keeps the page still while they land. */
+.odistrict-bills { min-height: 17rem; }
+.odistrict-bills .flags li {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.senate-reserve { min-height: 44.3rem; }
+@media (max-width: 860px) {
+  .odistrict-bills { min-height: 16rem; }
+  .senate-reserve { min-height: 54.9rem; }
+}
+@media (max-width: 560px) {
+  .odistrict-bills { min-height: 22.1rem; }
+  .senate-reserve { min-height: 92.3rem; }
 }

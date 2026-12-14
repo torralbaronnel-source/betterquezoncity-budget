@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { DATASET_KEYS, type DatasetKey } from "../../../config";
 import { projectQueryOptions } from "../../../lib/queries";
+import { canonicalHref, capSeoText, ogUrlFor } from "../../../lib/seo";
 import Project from "../../../pages/Project";
 
 const fallbackTitle = "Project Details · Quezon City Budget";
@@ -21,21 +22,32 @@ export const Route = createFileRoute("/projects/$dataset/$id")({
       throw err;
     }
   },
-  head: ({ loaderData }) => {
-    const title = loaderData ? `${loaderData.data.title} · Quezon City Budget` : fallbackTitle;
+  head: ({ loaderData, params }) => {
+    const path = `/projects/${params.dataset}/${params.id}`;
+    const suffix = " · Quezon City Budget";
+    const title = loaderData
+      ? `${capSeoText(loaderData.data.title, 80 - suffix.length)}${suffix}`
+      : fallbackTitle;
     const description = loaderData
-      ? `${loaderData.data.title}: compare the NEP and House bill amounts, status, source pages and public API record.`
+      ? capSeoText(
+          `${loaderData.data.title}: compare the NEP and House bill amounts, status, source pages and public API record.`,
+          160,
+        )
       : fallbackDescription;
-    return ({
-    meta: [
-      { title },
-      { name: "description", content: description },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-    });
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: ogUrlFor(path) },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        { name: "twitter:card", content: "summary" },
+      ],
+      links: [{ rel: "canonical", href: canonicalHref(path) }],
+    };
   },
   component: Project,
 });

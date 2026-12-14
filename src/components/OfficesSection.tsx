@@ -233,6 +233,11 @@ function District({ row }: { row: DistrictRow }) {
           {row.card && <External href={row.card.url}>District page</External>}
           {row.alsoServedBy.length > 0 && <span className="muted">also served by {row.alsoServedBy.join(', ')}</span>}
         </p>
+        {/* Reserved-height slot (.odistrict-bills in app.css): the bills
+            block arrives asynchronously after hydration and used to grow
+            each district row by ~170-350px, shoving the whole page down
+            mid-scroll (the single biggest CLS source on Home). */}
+        <div className="odistrict-bills">
         {bills && (
           <>
             <p className="small">
@@ -256,6 +261,7 @@ function District({ row }: { row: DistrictRow }) {
             )}
           </>
         )}
+        </div>
       </div>
     </li>
   );

@@ -28,6 +28,7 @@ const NAV: NavItem[] = [
     label: '2027 projects',
     children: [
       { to: '/', label: 'Project list — NEP vs House bill' },
+      { to: '/bicam', label: 'Bicam transparency — live (livestream + approved lines)' },
       { to: '/', hash: '#offices', label: 'Offices and legislative districts' },
       { to: '/nep', label: 'NEP 2027 — as submitted' },
       { to: '/explore', label: 'Explore breakdowns' },
@@ -276,6 +277,7 @@ export function Footer() {
         <nav aria-label="Quick links">
           <p className="footer-heading-b">Quick Links</p>
           <ul>
+            <li><Link to="/bicam">Bicam Transparency (Live)</Link></li>
             <li><Link to="/methodology">Methodology</Link></li>
             <li><Link to="/glossary">Glossary</Link></li>
             <li><Link to="/learn">Learn</Link></li>

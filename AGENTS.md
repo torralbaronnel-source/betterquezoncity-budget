@@ -32,3 +32,4 @@ use the editor.
 ## Architecture
 
 - Use TanStack Start routes and TanStack Query loaders for the public BetterGov.ph Budget API; this portal intentionally has no database, authentication, or private server state because all source data is public and external.
+- SEO: every leaf route's `head()` must set a unique title/description plus og:url and a self-canonical on this portal's own origin (`PORTAL_ORIGIN`/`canonicalHref`/`ogUrlFor` in src/lib/seo.ts — budget.betterquezoncity.org). Never canonicalize to `portalConfig.siteUrl` (that is the main-portal apex, kept only for printed letter URLs). Dynamic routes (projects, letters, infrastructure datasets, hearings) derive titles from loader data/params; hearing routes have loaders so SSR sends real content + titles. `scripts/generate-sitemap.mjs` (prebuild) regenerates public/sitemap.xml (static routes + all project pages); keep its scope/exclusion in sync with portal.config.ts.

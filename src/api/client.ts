@@ -2,9 +2,11 @@
  * A small client for the BetterGov.ph Budget API. Works in the browser and in
  * Node 20+ (the scripts), since both have `fetch`.
  *
- * In the browser, every GET is memoised for the life of the page: the API is
- * read-only and edge-cached, and the portal asks for the same overview from
- * several views. Server renders never share promises between requests.
+ * Every GET is memoised with a TTL (see json()): the API is read-only, and
+ * the portal asks for the same overview/scope/districts from several views
+ * and — on the server — from every SSR request. Sharing those results
+ * across requests in the same Worker isolate turned a ~1s TTFB of ~13 API
+ * calls per page view into a cache hit after the first.
  */
 import type { DatasetKey } from '../config';
 import type {
@@ -55,9 +57,9 @@ const ROOT = '/api/v1/hgab/2027';
 
 export function createClient(base: string): Client {
   const host = base.replace(/\/+$/, '');
-  // Browser memo with a TTL matching the React Query staleTime: identical
-  // requests inside the window share one fetch; after it they really refetch
-  // (so Retry/invalidate are not no-ops against a stale upstream snapshot).
+  // Memo with a TTL matching the React Query staleTime: identical requests
+  // inside the window share one fetch; after it they really refetch (so
+  // Retry/invalidate are not no-ops against a stale upstream snapshot).
   const cache = new Map<string, { promise: Promise<unknown>; ts: number }>();
   const CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -71,10 +73,13 @@ export function createClient(base: string): Client {
 
   function json<T>(path: string, params: Params = {}): Promise<T> {
     const url = href(path, params);
-    // Server requests share this module, but their promises must remain local
-    // to the request that created them. Browser requests can reuse the cache.
-    const canCache = typeof window !== 'undefined';
-    let hit = canCache ? cache.get(url) : undefined;
+    // Cache in the browser and on the server alike. This client is a module
+    // singleton, so on the server the cache lives for the isolate's lifetime
+    // (Worker) / process (dev) — exactly the reuse SSR needs. Results are
+    // public API data treated read-only by every consumer (scope spreads
+    // rows into new objects; renders only read), and the TTL below matches
+    // the React Query staleTime, so sharing changes freshness not in kind.
+    let hit = cache.get(url);
     if (hit && Date.now() - hit.ts > CACHE_TTL_MS) {
       cache.delete(url);
       hit = undefined;
@@ -95,17 +100,13 @@ export function createClient(base: string): Client {
         }
         return (await res.json()) as T;
       })();
-      if (canCache) {
-        const entry = { promise: promise as Promise<unknown>, ts: Date.now() };
-        // A failed request must not stick: drop it so a retry fetches again.
-        entry.promise.catch(() => {
-          if (cache.get(url) === entry) cache.delete(url);
-        });
-        cache.set(url, entry);
-        hit = entry;
-      } else {
-        return promise;
-      }
+      const entry = { promise: promise as Promise<unknown>, ts: Date.now() };
+      // A failed request must not stick: drop it so a retry fetches again.
+      entry.promise.catch(() => {
+        if (cache.get(url) === entry) cache.delete(url);
+      });
+      cache.set(url, entry);
+      hit = entry;
     }
     return hit.promise as Promise<T>;
   }

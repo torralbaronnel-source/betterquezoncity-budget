@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canonicalHref, ogUrlFor } from "../lib/seo";
 
 import IndicatorsPage from "../pages/IndicatorsPage";
 import { gaaQueryOptions } from "../lib/queries";
@@ -15,8 +16,12 @@ export const Route = createFileRoute("/indicators")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: ogUrlFor("/indicators") },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: canonicalHref("/indicators") }],
   }),
   component: IndicatorsPage,
 });
