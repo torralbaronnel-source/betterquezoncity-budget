@@ -145,3 +145,37 @@ export const bicamChangesQueryOptions = () =>
 
 export const bicamQcDecidedQueryOptions = () =>
   queryOptions({ ...LIVE, queryKey: ["bicam-2027-qc-decided"], queryFn: fetchQcDecided });
+
+/** Maps a portal dataset to the budget department whose bicam rows can
+ * contain it (the same departments as the QC scope). */
+const DATASET_DEPARTMENTS: Record<string, string> = {
+  dpwh: "department-of-public-works-and-highways",
+  fmr: "department-of-agriculture",
+  hfep: "department-of-health",
+  nia: "department-of-agriculture",
+};
+
+/**
+ * One project's conference line. There is no per-line bicam endpoint, so the
+ * department listing is queried with the project title (server-side q filter)
+ * and the row is matched by exact id (`<dataset>:<project id>`) - a similar
+ * title is never accepted as the match. Returns null when no line matches.
+ */
+export function bicamProjectQueryOptions(dataset: string, projectId: string, title: string) {
+  const departmentId = DATASET_DEPARTMENTS[dataset];
+  return queryOptions({
+    ...LIVE,
+    enabled: Boolean(departmentId && title),
+    queryKey: ["bicam-2027-project", departmentId, projectId],
+    queryFn: async () => {
+      const target = `${dataset}:${projectId}`;
+      const env = await budgetClient.json<BicamEnvelope<{ rows: BicamRow[] }>>(
+        `/api/v1/bicam/2027/departments/${departmentId}`,
+        { q: title.slice(0, 80), limit: 100 },
+      );
+      const rows = env.data?.rows;
+      if (!Array.isArray(rows)) throw new Error("Bicam department did not return a rows array");
+      return rows.find((r) => r.id === target) ?? null;
+    },
+  });
+}
