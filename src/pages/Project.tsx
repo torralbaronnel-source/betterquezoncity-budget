@@ -145,7 +145,7 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
               })()}
               {(() => {
                 const row = bicam.data ?? null;
-                if (bicam.isPending) {
+                if (bicam.isPending && bicam.fetchStatus === 'fetching') {
                   return (
                     <tr>
                       <th scope="row">Bicam conference (Dec 2026)</th>
@@ -159,6 +159,16 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
                       <th scope="row">Bicam conference (Dec 2026)</th>
                       <td className="muted" colSpan={2}>
                         Could not load the conference decision. See the <Link to="/bicam">bicam page</Link>.
+                      </td>
+                    </tr>
+                  );
+                }
+                if (bicam.isPending) {
+                  return (
+                    <tr>
+                      <th scope="row">Bicam conference (Dec 2026)</th>
+                      <td className="muted" colSpan={2}>
+                        Not available for this program. See the <Link to="/bicam">bicam page</Link>.
                       </td>
                     </tr>
                   );

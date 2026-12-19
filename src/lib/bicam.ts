@@ -137,6 +137,23 @@ async function fetchQcDecided(): Promise<{ rows: (BicamRow & { departmentId: str
 
 const LIVE = { staleTime: 5 * 60 * 1000, refetchInterval: 5 * 60 * 1000 } as const;
 
+/** Reject a request that hangs (a stalled connection must not spin forever). */
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`Bicam request timed out after ${ms} ms`)), ms);
+    p.then(
+      (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(timer);
+        reject(e);
+      },
+    );
+  });
+}
+
 export const bicamSummaryQueryOptions = () =>
   queryOptions({ ...LIVE, queryKey: ["bicam-2027-summary"], queryFn: fetchSummary });
 
@@ -169,9 +186,12 @@ export function bicamProjectQueryOptions(dataset: string, projectId: string, tit
     queryKey: ["bicam-2027-project", departmentId, projectId],
     queryFn: async () => {
       const target = `${dataset}:${projectId}`;
-      const env = await budgetClient.json<BicamEnvelope<{ rows: BicamRow[] }>>(
-        `/api/v1/bicam/2027/departments/${departmentId}`,
-        { q: title.slice(0, 80), limit: 100 },
+      const env = await withTimeout(
+        budgetClient.json<BicamEnvelope<{ rows: BicamRow[] }>>(
+          `/api/v1/bicam/2027/departments/${departmentId}`,
+          { q: title.slice(0, 80), limit: 100 },
+        ),
+        30_000,
       );
       const rows = env.data?.rows;
       if (!Array.isArray(rows)) throw new Error("Bicam department did not return a rows array");
