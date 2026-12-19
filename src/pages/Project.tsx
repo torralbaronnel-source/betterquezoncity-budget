@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from '@tanstack/react-router';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useSuspenseQuery, useQuery } from '@tanstack/react-query';
 import type { Envelope, ProjectDetail, Version } from '../api/types';
 import { DATASET_KEYS, shortNameOf, type DatasetKey } from '../config';
 import { Disclaimers, External, ReasonTags, StatusChip } from '../components/Bits';
@@ -17,6 +17,7 @@ import {
   senateSnapshotDate,
 } from '../lib/senate';
 import { memberVerdictLabel, reviewerForProject } from '../lib/reviews';
+import { bicamProjectQueryOptions } from '../lib/bicam';
 
 const VERSIONS: Version[] = ['nep', 'hgab2', 'hgab3', 'api'];
 const FALLBACK_VERSION_LABELS: Record<Version, string> = {
@@ -58,6 +59,7 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
   useEffect(() => setPageUrl(window.location.origin + location.pathname), [location.pathname]);
 
   const ov = overview.status === 'ready' ? overview.value.data : null;
+  const bicam = useQuery(bicamProjectQueryOptions(p.dataset, p.id, p.title));
   const program = ov?.datasets.find((d) => d.key === p.dataset);
   const versionLabel = (v: Version) => ov?.record_versions.find((r) => r.key === v)?.label ?? FALLBACK_VERSION_LABELS[v];
   const inScope = scope.status === 'ready' ? scope.value.projects.find((x) => x.key === projectKey(p.dataset, p.id)) : undefined;
@@ -137,6 +139,55 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
                       ) : (
                         <span className="muted">—</span>
                       )}
+                    </td>
+                  </tr>
+                );
+              })()}
+              {(() => {
+                const row = bicam.data ?? null;
+                if (bicam.isPending) {
+                  return (
+                    <tr>
+                      <th scope="row">Bicam conference (Dec 2026)</th>
+                      <td className="muted" colSpan={2}>Loading the conference decision…</td>
+                    </tr>
+                  );
+                }
+                if (bicam.isError) {
+                  return (
+                    <tr>
+                      <th scope="row">Bicam conference (Dec 2026)</th>
+                      <td className="muted" colSpan={2}>
+                        Could not load the conference decision. See the <Link to="/bicam">bicam page</Link>.
+                      </td>
+                    </tr>
+                  );
+                }
+                if (!row) {
+                  return (
+                    <tr>
+                      <th scope="row">Bicam conference (Dec 2026)</th>
+                      <td className="muted" colSpan={2}>
+                        No matching line found (searched by title). See the <Link to="/bicam">bicam page</Link>.
+                      </td>
+                    </tr>
+                  );
+                }
+                return (
+                  <tr>
+                    <th scope="row">
+                      Bicam conference (Dec 2026)
+                      <span className="muted">
+                        {row.decided
+                          ? ` — decision${row.decided_at ? ` ${row.decided_at.slice(0, 10)}` : ''}`
+                          : ' — no decision yet (carries the starting amount)'}
+                      </span>
+                    </th>
+                    <td className="num r" title={phpFull(row.bicam_php)}>
+                      {row.bicam_php == null ? <span className="muted">not listed</span> : php(row.bicam_php)}
+                    </td>
+                    <td className="r">
+                      <External href="https://budget.bettergov.ph/bicam/2027">Open the tracker</External>
                     </td>
                   </tr>
                 );
