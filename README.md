@@ -37,7 +37,7 @@ The portal reads build-time snapshots from `src/qc-data/` for data that every pa
 - `qc-bicam-snapshot.json` - bicam summary, recent changes, QC decided lines (no 5-minute polling; the conference report is final)
 - `qc-senate-2027.json`, `qc-reviews.json` - Senate and Project Reviewer snapshots
 
-`scripts/fetch-portal-snapshot.mjs` refreshes the first three (skips when < 20 h old; `npm run snapshot` forces a refresh). It runs in `prebuild`, and `.github/workflows/sync-portal-snapshots.yml` refreshes and commits them daily. User-initiated lookups (hearing search, project details, per-project bicam lines) still use the Budget API, with short in-memory caching.
+`scripts/fetch-portal-snapshot.mjs` refreshes the first three (skips when < 20 h old; `npm run snapshot` forces a refresh). It runs in `prebuild`, and `.github/workflows/sync-portal-snapshots.yml` opens a daily CI-checked refresh PR (approve + merge to apply). User-initiated lookups (hearing search, project details, per-project bicam lines) still use the Budget API, with short in-memory caching.
 
 ## Rules these figures keep
 

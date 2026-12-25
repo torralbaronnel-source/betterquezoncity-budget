@@ -7,11 +7,15 @@ name: Sync portal snapshots
 # - src/qc-data/qc-bicam-snapshot.json  (bicam summary, changes, QC lines)
 # - src/qc-data/qc-senate-2027.json, qc-reviews.json, public/qc-data/... and sitemap.xml
 #
-# Why PR-based instead of a direct push to main: the "Main: required CI"
-# ruleset requires a passing "build" status check, which a direct GITHUB_TOKEN
-# push cannot satisfy. PRs created with GITHUB_TOKEN do not auto-trigger
-# pull_request workflows, so we explicitly dispatch ci.yml on the sync branch,
-# wait for the build check, then merge.
+# Flow: sync -> commit to bot/sync-portal-snapshots -> open/update PR ->
+# dispatch CI on the branch (GITHUB_TOKEN PRs do not auto-trigger
+# pull_request workflows). The "Main: PR review" ruleset requires a
+# maintainer approval, so the workflow stops at a ready, CI-checked PR for a
+# maintainer to approve and merge (the build ruleset still requires the
+# "build" check).
+#
+# Note: prebuild also refreshes stale snapshots (>20h old), so any deploy
+# build still gets fresh data even if the PR is not merged yet.
 
 on:
   schedule:
@@ -31,7 +35,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -67,30 +71,14 @@ jobs:
           if [ -z "$PR" ] || [ "$PR" = "null" ]; then
             gh pr create --base main --head "$BRANCH" \
               --title "chore: automated portal snapshot sync" \
-              --body "Automated daily refresh of the build-time snapshots (root/scope/districts, GAA, bicam, senate, reviews, sitemap). CI-gated and merged automatically by the sync workflow."
+              --body "Automated daily refresh of the build-time snapshots (root/scope/districts, GAA, bicam, senate, reviews, sitemap). Approve and merge to apply; the build ruleset still requires the \`build\` check."
             PR="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')"
           fi
           test -n "$PR" && test "$PR" != "null"
           echo "pr=$PR" >> "$GITHUB_OUTPUT"
 
-      - name: Run CI on sync branch and merge
+      - name: Trigger CI on the sync PR
         if: steps.sync-pr.outputs.pr != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ steps.sync-pr.outputs.pr }}
-        run: |
-          BRANCH="bot/sync-portal-snapshots"
-          HEAD_SHA="$(git rev-parse HEAD)"
-          START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          gh workflow run ci.yml --ref "$BRANCH"
-          RUN_ID=""
-          for i in $(seq 1 40); do
-            RUN_ID="$(gh run list --workflow=ci.yml --branch "$BRANCH" --limit 10 \
-              --json databaseId,createdAt \
-              --jq "[.[] | select(.createdAt >= \"$START\")] | sort_by(.createdAt) | last | .databaseId" 2>/dev/null || true)"
-            if [ -n "$RUN_ID" ] && [ "$RUN_ID" != "null" ]; then break; fi
-            sleep 3
-          done
-          test -n "$RUN_ID" && test "$RUN_ID" != "null"
-          gh run watch "$RUN_ID" --exit-status --interval 5
-          gh pr merge "$PR" --merge --match-head-commit "$HEAD_SHA"
+        run: gh workflow run ci.yml --ref bot/sync-portal-snapshots
