@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "prebuild": "node scripts/fetch-senate-qc.mjs && node scripts/fetch-reviews-qc.mjs && node scripts/generate-sitemap.mjs",
+    "prebuild": "node scripts/fetch-portal-snapshot.mjs && node scripts/fetch-senate-qc.mjs && node scripts/fetch-reviews-qc.mjs && node scripts/generate-sitemap.mjs",
+    "snapshot": "node scripts/fetch-portal-snapshot.mjs --force",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",

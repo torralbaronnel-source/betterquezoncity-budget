@@ -28,6 +28,17 @@ Set in [`portal.config.ts`](portal.config.ts), the one file a fork edits:
 - **Districts** — cards for `leg:quezon-city:1st` through `6th`, with their representatives.
 - **Exclusions** — none at launch. Any line removed by hand is listed with its reason on the About page; nothing is hidden silently.
 
+## Data snapshots (fewer API reads)
+
+The portal reads build-time snapshots from `src/qc-data/` for data that every page needs, instead of calling the public Budget API on every server render or page view:
+
+- `qc-root-snapshot.json` - overview, resolved QC scope, six district cards
+- `qc-gaa-snapshot.json` - every QC-named GAA program family (all 38 departments)
+- `qc-bicam-snapshot.json` - bicam summary, recent changes, QC decided lines (no 5-minute polling; the conference report is final)
+- `qc-senate-2027.json`, `qc-reviews.json` - Senate and Project Reviewer snapshots
+
+`scripts/fetch-portal-snapshot.mjs` refreshes the first three (skips when < 20 h old; `npm run snapshot` forces a refresh). It runs in `prebuild`, and `.github/workflows/sync-portal-snapshots.yml` refreshes and commits them daily. User-initiated lookups (hearing search, project details, per-project bicam lines) still use the Budget API, with short in-memory caching.
+
 ## Rules these figures keep
 
 - The NEP and the House bill are two versions of one budget: they are **compared, never added**.

@@ -1,0 +1,96 @@
+name: Sync portal snapshots
+
+# Refreshes the build-time snapshots the portal reads instead of calling the
+# BetterGov.ph Budget API on every view:
+# - src/qc-data/qc-root-snapshot.json   (overview + resolved scope + districts)
+# - src/qc-data/qc-gaa-snapshot.json    (QC-named GAA program families)
+# - src/qc-data/qc-bicam-snapshot.json  (bicam summary, changes, QC lines)
+# - src/qc-data/qc-senate-2027.json, qc-reviews.json, public/qc-data/... and sitemap.xml
+#
+# Why PR-based instead of a direct push to main: the "Main: required CI"
+# ruleset requires a passing "build" status check, which a direct GITHUB_TOKEN
+# push cannot satisfy. PRs created with GITHUB_TOKEN do not auto-trigger
+# pull_request workflows, so we explicitly dispatch ci.yml on the sync branch,
+# wait for the build check, then merge.
+
+on:
+  schedule:
+    # Daily at 18:30 UTC (02:30 Asia/Manila), after the main portal's sync
+    - cron: '30 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: sync-portal-snapshots
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Refresh portal snapshots
+        run: |
+          node scripts/fetch-portal-snapshot.mjs --force
+          node scripts/fetch-senate-qc.mjs
+          node scripts/fetch-reviews-qc.mjs
+          node scripts/generate-sitemap.mjs
+
+      - name: Commit snapshot updates to branch and open PR
+        id: sync-pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/qc-data public/qc-data public/sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No snapshot changes."
+            exit 0
+          fi
+          BRANCH="bot/sync-portal-snapshots"
+          git checkout -B "$BRANCH"
+          git commit -m "chore: sync portal snapshots"
+          git push --force origin "$BRANCH"
+          PR="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')"
+          if [ -z "$PR" ] || [ "$PR" = "null" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore: automated portal snapshot sync" \
+              --body "Automated daily refresh of the build-time snapshots (root/scope/districts, GAA, bicam, senate, reviews, sitemap). CI-gated and merged automatically by the sync workflow."
+            PR="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')"
+          fi
+          test -n "$PR" && test "$PR" != "null"
+          echo "pr=$PR" >> "$GITHUB_OUTPUT"
+
+      - name: Run CI on sync branch and merge
+        if: steps.sync-pr.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.sync-pr.outputs.pr }}
+        run: |
+          BRANCH="bot/sync-portal-snapshots"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          gh workflow run ci.yml --ref "$BRANCH"
+          RUN_ID=""
+          for i in $(seq 1 40); do
+            RUN_ID="$(gh run list --workflow=ci.yml --branch "$BRANCH" --limit 10 \
+              --json databaseId,createdAt \
+              --jq "[.[] | select(.createdAt >= \"$START\")] | sort_by(.createdAt) | last | .databaseId" 2>/dev/null || true)"
+            if [ -n "$RUN_ID" ] && [ "$RUN_ID" != "null" ]; then break; fi
+            sleep 3
+          done
+          test -n "$RUN_ID" && test "$RUN_ID" != "null"
+          gh run watch "$RUN_ID" --exit-status --interval 5
+          gh pr merge "$PR" --merge --match-head-commit "$HEAD_SHA"
