@@ -3,13 +3,15 @@ import { queryOptions } from "@tanstack/react-query";
 import { budgetClient } from "./queries";
 
 /**
- * Live bicameral-conference tracking from the BetterGov Budget API
- * (/api/v1/bicam/2027): the conference's approved decisions as its encoders
- * post them, line by line. Only approved decisions are public; a line
- * without a decision carries its starting (House bill) amount. Amounts may
- * still change until the conference report is signed and both chambers
- * ratify it — the /bicam page says so and links back to the national
- * tracker (budget.bettergov.ph/bicam/2027).
+ * Bicameral-conference data from the BetterGov Budget API (/api/v1/bicam/2027).
+ *
+ * The summary, recent changes and QC decided lines are pre-fetched at build
+ * time into src/qc-data/qc-bicam-snapshot.json (scripts/fetch-portal-snapshot.mjs)
+ * so opening /bicam makes 0 live API calls by default (live API fallback kept).
+ * The conference report is final (Dec 2026), so there is no more 5-minute
+ * polling: queries use a 30-minute staleTime and refetch only when stale.
+ * The per-project line lookup stays live (one request per project page view)
+ * with the same 30-minute staleTime and no polling.
  */
 
 export interface BicamTotals {
@@ -102,12 +104,43 @@ const QC_DEPARTMENTS = [
   "department-of-agriculture",
 ] as const;
 
+interface BicamSnapshot {
+  fetchedAt: string;
+  summary: { summary: BicamSummary; notice: string };
+  changes: BicamChange[];
+  qcDecided: { rows: (BicamRow & { departmentId: string })[] };
+}
+
+let bicamSnapshotPromise: Promise<BicamSnapshot> | null = null;
+function loadBicamSnapshot(): Promise<BicamSnapshot> {
+  if (!bicamSnapshotPromise) {
+    bicamSnapshotPromise = import("../qc-data/qc-bicam-snapshot.json")
+      .then((m) => m.default as unknown as BicamSnapshot)
+      .catch((err) => {
+        bicamSnapshotPromise = null;
+        throw err;
+      });
+  }
+  return bicamSnapshotPromise;
+}
+
 async function fetchSummary(): Promise<{ summary: BicamSummary; notice: string }> {
-  const env = await budgetClient.json<BicamEnvelope<BicamSummary>>("/api/v1/bicam/2027");
-  return { summary: env.data, notice: env.meta.notice ?? "" };
+  try {
+    return (await loadBicamSnapshot()).summary;
+  } catch {
+    const env = await budgetClient.json<BicamEnvelope<BicamSummary>>("/api/v1/bicam/2027");
+    return { summary: env.data, notice: env.meta.notice ?? "" };
+  }
 }
 
 async function fetchChanges(limit = 100): Promise<BicamChange[]> {
+  if (limit === 100) {
+    try {
+      return (await loadBicamSnapshot()).changes;
+    } catch {
+      /* snapshot missing - live fetch below */
+    }
+  }
   const env = await budgetClient.json<BicamEnvelope<BicamChange[]>>("/api/v1/bicam/2027/changes", { limit });
   return env.data ?? [];
 }
@@ -116,6 +149,11 @@ async function fetchChanges(limit = 100): Promise<BicamChange[]> {
  * departments. Project rows carry the HGAB project id (`dpwh:house-reading:N`)
  * so the page can link them to this portal's project pages. */
 async function fetchQcDecided(): Promise<{ rows: (BicamRow & { departmentId: string })[] }> {
+  try {
+    return (await loadBicamSnapshot()).qcDecided;
+  } catch {
+    /* snapshot missing - live fetch below */
+  }
   // All-or-nothing on purpose. A dropped department request used to be
   // flattened to [] and read as "no QC line decided", so an API failure
   // looked like a settled bicam. Let the section boundary show the failure
@@ -135,7 +173,8 @@ async function fetchQcDecided(): Promise<{ rows: (BicamRow & { departmentId: str
   return { rows: batches.flat() };
 }
 
-const LIVE = { staleTime: 5 * 60 * 1000, refetchInterval: 5 * 60 * 1000 } as const;
+/** The conference report is final (Dec 2026): no polling; refetch only after 30 min. */
+const BICAM_QUERY = { staleTime: 30 * 60 * 1000 } as const;
 
 /** Reject a request that hangs (a stalled connection must not spin forever). */
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
@@ -155,13 +194,13 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 }
 
 export const bicamSummaryQueryOptions = () =>
-  queryOptions({ ...LIVE, queryKey: ["bicam-2027-summary"], queryFn: fetchSummary });
+  queryOptions({ ...BICAM_QUERY, queryKey: ["bicam-2027-summary"], queryFn: fetchSummary });
 
 export const bicamChangesQueryOptions = () =>
-  queryOptions({ ...LIVE, queryKey: ["bicam-2027-changes"], queryFn: () => fetchChanges(100) });
+  queryOptions({ ...BICAM_QUERY, queryKey: ["bicam-2027-changes"], queryFn: () => fetchChanges(100) });
 
 export const bicamQcDecidedQueryOptions = () =>
-  queryOptions({ ...LIVE, queryKey: ["bicam-2027-qc-decided"], queryFn: fetchQcDecided });
+  queryOptions({ ...BICAM_QUERY, queryKey: ["bicam-2027-qc-decided"], queryFn: fetchQcDecided });
 
 /** Maps a portal dataset to the budget department whose bicam rows can
  * contain it (the same departments as the QC scope). */
@@ -181,7 +220,7 @@ const DATASET_DEPARTMENTS: Record<string, string> = {
 export function bicamProjectQueryOptions(dataset: string, projectId: string, title: string) {
   const departmentId = DATASET_DEPARTMENTS[dataset];
   return queryOptions({
-    ...LIVE,
+    ...BICAM_QUERY,
     enabled: Boolean(departmentId && title),
     queryKey: ["bicam-2027-project", departmentId, projectId],
     queryFn: async () => {

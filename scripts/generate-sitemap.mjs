@@ -1,18 +1,20 @@
 /**
  * Writes public/sitemap.xml: every indexable static route, the six letter
  * pages, the four infrastructure programs, and every in-scope project page
- * (/projects/<dataset>/<id>) from the live Budget API using the portal's
- * scope rule (portal.config.ts: the two QC DPWH offices + Quezon-City-named
- * NCR lines, minus the config exclusion). Runs in `prebuild` after the
- * snapshot fetches; on fetch failure it keeps the committed sitemap (and
- * warns) so builds never break offline.
+ * (/projects/<dataset>/<id>) from the portal's scope rule (portal.config.ts:
+ * the two QC DPWH offices + Quezon-City-named NCR lines, minus the config
+ * exclusion). Runs in `prebuild` after fetch-portal-snapshot.mjs and reads the
+ * resolved scope from src/qc-data/qc-root-snapshot.json (0 API calls; falls
+ * back to the live Budget API if the snapshot is missing). On failure it
+ * keeps the committed sitemap (and warns) so builds never break offline.
  */
-import { existsSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = join(root, 'public', 'sitemap.xml');
+const ROOT_SNAPSHOT = join(root, 'src', 'qc-data', 'qc-root-snapshot.json');
 const ORIGIN = 'https://budget.betterquezoncity.org';
 const API = 'https://budget.bettergov.ph/api/v1/hgab/2027';
 const PAGE_SIZE = 200;
@@ -92,24 +94,39 @@ async function allProjects(dataset, params) {
 
 let paths;
 try {
-  const jobs = [
-    ...QC_OFFICES.map((office) => ({ dataset: 'dpwh', params: { office }, place: false })),
-    ...DATASETS.map((dataset) => ({ dataset, params: { q: 'Quezon City' }, place: true })),
-  ];
-  const results = await Promise.all(jobs.map((j) => allProjects(j.dataset, j.params)));
-  const keys = new Set();
-  results.forEach((rows, ji) => {
-    const job = jobs[ji];
-    for (const r of rows) {
-      if (job.place) {
-        const text = [r.title, r.program, r.pap, r.region, r.office].filter(Boolean).join('\n');
-        if (!wholeQc.test(text)) continue;
-        if (r.region_key != null && r.region_key !== 'NCR') continue;
+  // 1) Build-time snapshot scope (0 API calls; refreshed by fetch-portal-snapshot.mjs).
+  let keys = null;
+  if (existsSync(ROOT_SNAPSHOT)) {
+    try {
+      const snap = JSON.parse(readFileSync(ROOT_SNAPSHOT, 'utf8'));
+      if (Array.isArray(snap?.scope?.projects) && snap.scope.projects.length) {
+        keys = new Set(snap.scope.projects.map((p) => `${p.dataset}:${p.id}`).filter((k) => !EXCLUDED.has(k)));
       }
-      const key = `${r.dataset}:${r.id}`;
-      if (!EXCLUDED.has(key)) keys.add(key);
+    } catch {
+      /* malformed snapshot - fall back to the live API */
     }
-  });
+  }
+  // 2) Live API fallback if the snapshot is missing.
+  if (!keys) {
+    const jobs = [
+      ...QC_OFFICES.map((office) => ({ dataset: 'dpwh', params: { office }, place: false })),
+      ...DATASETS.map((dataset) => ({ dataset, params: { q: 'Quezon City' }, place: true })),
+    ];
+    const results = await Promise.all(jobs.map((j) => allProjects(j.dataset, j.params)));
+    keys = new Set();
+    results.forEach((rows, ji) => {
+      const job = jobs[ji];
+      for (const r of rows) {
+        if (job.place) {
+          const text = [r.title, r.program, r.pap, r.region, r.office].filter(Boolean).join('\n');
+          if (!wholeQc.test(text)) continue;
+          if (r.region_key != null && r.region_key !== 'NCR') continue;
+        }
+        const key = `${r.dataset}:${r.id}`;
+        if (!EXCLUDED.has(key)) keys.add(key);
+      }
+    });
+  }
   paths = [...STATIC_PATHS, ...[...keys].map((k) => `/projects/${k.replace(':', '/')}`)];
 } catch (err) {
   if (existsSync(outPath)) {
