@@ -95,16 +95,22 @@ jobs:
             echo "No pull_request CI run found for $HEAD_SHA; leaving PR #$PR for maintainer."
             exit 0
           fi
-          STATUS="$(gh run view "$RUN_ID" --json status --jq .status)"
-          if [ "$STATUS" = "action_required" ]; then
-            # Bot PRs wait for workflow approval; approve via API so the PR's
-            # "build" check is the one the ruleset expects.
+          run_state() {
+            gh run view "$RUN_ID" --json status,conclusion --jq '[.status, (.conclusion // "")] | @tsv'
+          }
+          STATE="$(run_state)"
+          STATUS="${STATE%%	*}"
+          CONCLUSION="${STATE#*	}"
+          if [ "$STATUS" = "action_required" ] || [ "$CONCLUSION" = "action_required" ]; then
+            # Bot PR runs start in action_required; approve via API if allowed.
             gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/approve" >/dev/null 2>&1 || true
-            sleep 3
-            STATUS="$(gh run view "$RUN_ID" --json status --jq .status)"
+            sleep 4
+            STATE="$(run_state)"
+            STATUS="${STATE%%	*}"
+            CONCLUSION="${STATE#*	}"
           fi
-          if [ "$STATUS" = "action_required" ]; then
-            echo "CI run $RUN_ID still needs manual approval; leaving PR #$PR for maintainer."
+          if [ "$STATUS" = "action_required" ] || [ "$CONCLUSION" = "action_required" ]; then
+            echo "CI run $RUN_ID still needs manual approval; leaving PR #$PR for maintainer review."
             exit 0
           fi
           gh run watch "$RUN_ID" --exit-status --interval 5
