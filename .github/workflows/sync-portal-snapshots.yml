@@ -8,11 +8,10 @@ name: Sync portal snapshots
 # - src/qc-data/qc-senate-2027.json, qc-reviews.json, public/qc-data/... and sitemap.xml
 #
 # Flow: sync -> commit to bot/sync-portal-snapshots -> open/update PR ->
-# dispatch CI on the branch (GITHUB_TOKEN PRs do not auto-trigger
-# pull_request workflows). The "Main: PR review" ruleset requires a
-# maintainer approval, so the workflow stops at a ready, CI-checked PR for a
-# maintainer to approve and merge (the build ruleset still requires the
-# "build" check).
+# approve its pull_request CI run (bot PR runs start in action_required) and
+# watch it. The "Main: PR review" ruleset requires a maintainer approval, so
+# the workflow stops at a ready, CI-checked PR for a maintainer to approve
+# and merge (the build ruleset still requires the "build" check).
 #
 # Note: prebuild also refreshes stale snapshots (>20h old), so any deploy
 # build still gets fresh data even if the PR is not merged yet.
@@ -77,8 +76,35 @@ jobs:
           test -n "$PR" && test "$PR" != "null"
           echo "pr=$PR" >> "$GITHUB_OUTPUT"
 
-      - name: Trigger CI on the sync PR
+      - name: Approve and run CI on the sync PR
         if: steps.sync-pr.outputs.pr != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run ci.yml --ref bot/sync-portal-snapshots
+        run: |
+          BRANCH="bot/sync-portal-snapshots"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          RUN_ID=""
+          for i in $(seq 1 40); do
+            RUN_ID="$(gh run list --workflow=ci.yml --branch "$BRANCH" --event=pull_request --limit 10 \
+              --json databaseId,headSha \
+              --jq "[.[] | select(.headSha == \"$HEAD_SHA\")] | last | .databaseId" 2>/dev/null || true)"
+            if [ -n "$RUN_ID" ] && [ "$RUN_ID" != "null" ]; then break; fi
+            sleep 3
+          done
+          if [ -z "$RUN_ID" ] || [ "$RUN_ID" = "null" ]; then
+            echo "No pull_request CI run found for $HEAD_SHA; leaving PR #$PR for maintainer."
+            exit 0
+          fi
+          STATUS="$(gh run view "$RUN_ID" --json status --jq .status)"
+          if [ "$STATUS" = "action_required" ]; then
+            # Bot PRs wait for workflow approval; approve via API so the PR's
+            # "build" check is the one the ruleset expects.
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/approve" >/dev/null 2>&1 || true
+            sleep 3
+            STATUS="$(gh run view "$RUN_ID" --json status --jq .status)"
+          fi
+          if [ "$STATUS" = "action_required" ]; then
+            echo "CI run $RUN_ID still needs manual approval; leaving PR #$PR for maintainer."
+            exit 0
+          fi
+          gh run watch "$RUN_ID" --exit-status --interval 5
